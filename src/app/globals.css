@@ -1,49 +1,206 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Ultra-crisp tech blue and pure white palette */
+  --blue-base: #0055FF;
+  --blue-dark: #0033A0;
+  --blue-light: #E5F0FF;
+  
+  --white: #FFFFFF;
+  --off-white: #F4F7FA;
+  
+  --text-main: #0B1120;
+  --text-muted: #596A83;
+  --border-subtle: #D1D9E6;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
 }
 
-a {
-  color: inherit;
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--white);
+  color: var(--text-main);
+  min-height: 100vh;
+  /* An architectural, blueprint-like grid background fitting for a Computer Studies Dept */
+  background-image: 
+    linear-gradient(var(--off-white) 1px, transparent 1px),
+    linear-gradient(90deg, var(--off-white) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center top;
+}
+
+::selection {
+  background: var(--blue-base);
+  color: var(--white);
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: "Arial Narrow", Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+
+/* Distinctive Layout Components */
+.page-wrapper {
+  display: flex;
+  min-height: 100vh;
+  border: 12px solid var(--white);
+}
+
+.content-pane {
+  flex: 1;
+  padding: 4vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.visual-pane {
+  flex: 1;
+  background-color: var(--blue-base);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4vw;
+  border-radius: 24px;
+}
+
+.nav-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8vh;
+}
+
+.department-lockup {
+  font-family: "Arial Narrow", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue-base);
+  max-width: 150px;
+  line-height: 1.4;
+}
+
+.hero-statement {
+  font-size: clamp(3.5rem, 6vw, 6rem);
+  line-height: 0.95;
+  margin-bottom: 2rem;
+  color: var(--text-main);
+}
+
+.hero-context {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  max-width: 420px;
+  line-height: 1.6;
+  margin-bottom: 3rem;
+}
+
+/* Hard-edged, precise buttons */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--blue-base);
+  color: var(--white);
+  padding: 1.25rem 2rem;
+  font-family: "Arial Narrow", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
   text-decoration: none;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  max-width: 300px;
+  transition: background 0.2s ease;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.btn-primary:hover {
+  background: var(--blue-dark);
+}
+
+.btn-primary::after {
+  content: '→';
+  margin-left: 1rem;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-main);
+  font-family: "Arial Narrow", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 1.25rem 0;
+  border-bottom: 2px solid var(--text-main);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.btn-secondary:hover {
+  color: var(--blue-base);
+  border-color: var(--blue-base);
+}
+
+.action-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* The Live QR Element */
+.qr-container {
+  background: var(--white);
+  padding: 3rem;
+  border-radius: 4px;
+  box-shadow: 0 40px 80px rgba(0, 51, 160, 0.4);
+  position: relative;
+}
+
+.qr-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--blue-base);
+}
+
+.qr-tl { top: -10px; left: -10px; border-right: none; border-bottom: none; }
+.qr-tr { top: -10px; right: -10px; border-left: none; border-bottom: none; }
+.qr-bl { bottom: -10px; left: -10px; border-right: none; border-top: none; }
+.qr-br { bottom: -10px; right: -10px; border-left: none; border-top: none; }
+
+.scanning-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--blue-base);
+  box-shadow: 0 0 20px var(--blue-base);
+  animation: scan 3s ease-in-out infinite alternate;
+  z-index: 10;
+}
+
+@keyframes scan {
+  0% { top: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@media (max-width: 968px) {
+  .page-wrapper {
+    flex-direction: column;
+    border: none;
+  }
+  
+  .visual-pane {
+    min-height: 50vh;
+    border-radius: 0;
   }
 }
