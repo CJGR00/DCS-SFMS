@@ -14,21 +14,14 @@ export default function Home() {
         </header>
 
         <section>
-          <h1 className="hero-statement">
-            Close the <br />
-            Feedback <br />
-            Loop.
+          <h1 className="hero-statement" style={{ fontSize: '2.5rem', lineHeight: 1.25 }}>
+            CvSU-Imus <br />
+            DCS SFMS
           </h1>
           
           <p className="hero-context">
             A precision instrument for capturing, structuring, and analyzing stakeholder telemetry. Deploy forms instantly via QR. Monitor satisfaction metrics in real-time.
           </p>
-
-          <div className="action-group">
-            <Link href="/scan" className="btn-primary">
-              Access Live Surveys
-            </Link>
-          </div>
         </section>
         
         <footer style={{ marginTop: '4rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>

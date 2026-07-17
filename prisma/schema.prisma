@@ -85,10 +85,15 @@ model Response {
   form                  SurveyForm          @relation(fields: [formId], references: [id], onDelete: Cascade)
   stakeholderCategoryId String
   stakeholderCategory   StakeholderCategory @relation(fields: [stakeholderCategoryId], references: [id])
+  controlNo             String?
   organization          String?
+  serviceAvailed        String?
   name                  String?
   email                 String?
   contactNumber         String?
+  sex                   String?
+  age                   String?
+  transactionDate       String?
   submittedAt           DateTime            @default(now())
   
   Answers ResponseAnswer[]

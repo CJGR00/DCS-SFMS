@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, context: RouteContext<'/api/repo
   }
 
   const rows = await getRowsForReport(reportType);
-  const filename = `sfms-${reportType}-report.${format}`;
+  const filename = `dcs-sfms-${reportType}-report.${format}`;
 
   if (format === 'pdf') return createPdf(reportTitles[reportType], rows, filename);
   if (format === 'xlsx') return createWorkbook(rows, filename);
@@ -49,31 +49,7 @@ async function getRowsForReport(reportType: string) {
     ];
   }
 
-  const rows = await getReportRows();
-  if (reportType === 'stakeholder') {
-    return rows.map(({ stakeholderCategory, submittedAt, event, form, question, answer }) => ({
-      stakeholderCategory,
-      submittedAt,
-      event,
-      form,
-      question,
-      answer,
-    }));
-  }
-  if (reportType === 'event') {
-    return rows.map(({ event, department, form, formVersion, submittedAt, questionType, question, answer }) => ({
-      event,
-      department,
-      form,
-      formVersion,
-      submittedAt,
-      questionType,
-      question,
-      answer,
-    }));
-  }
-
-  return rows;
+  return getReportRows();
 }
 
 function createCsv(rows: Array<Record<string, unknown>>, filename: string) {
@@ -103,21 +79,120 @@ async function createWorkbook(rows: Array<Record<string, unknown>>, filename: st
 
 async function createPdf(title: string, rows: Array<Record<string, unknown>>, filename: string) {
   const { jsPDF } = await import('jspdf');
-  await import('jspdf-autotable');
+  const { default: autoTable } = await import('jspdf-autotable');
 
   const doc = new jsPDF({ orientation: 'landscape' });
-  const columns = Object.keys(rows[0] ?? { notice: 'No records available' });
-  const body = rows.length > 0 ? rows.map((row) => columns.map((column) => String(row[column] ?? ''))) : [['No records available']];
 
-  doc.setFontSize(14);
-  doc.text(`SFMS ${title}`, 14, 14);
-  (doc as unknown as { autoTable: (options: unknown) => void }).autoTable({
-    head: [columns],
-    body,
-    startY: 22,
-    styles: { fontSize: 7, cellPadding: 1.5 },
-    headStyles: { fillColor: [0, 85, 255] },
-  });
+  if (title.toLowerCase().includes('summary') || rows.length === 0 || !('controlNo' in rows[0])) {
+    // KPI summary report is a single simple table
+    const columns = Object.keys(rows[0] ?? { notice: 'No records available' });
+    const body = rows.length > 0 ? rows.map((row) => columns.map((column) => String(row[column] ?? ''))) : [['No records available']];
+
+    doc.setFontSize(14);
+    doc.text(`DCS Stakeholder Feedback Management System - ${title}`, 14, 14);
+
+    autoTable(doc, {
+      head: [columns],
+      body,
+      startY: 22,
+      styles: { fontSize: 9, cellPadding: 2 },
+      headStyles: { fillColor: [0, 85, 255] },
+    });
+  } else {
+    // Detailed respondent report: group by respondent control number
+    const groups: Record<string, any> = {};
+    for (const row of rows) {
+      const controlNo = String(row.controlNo || 'N/A');
+      if (!groups[controlNo]) {
+        groups[controlNo] = {
+          controlNo,
+          submittedAt: String(row.submittedAt || ''),
+          transactionDate: String(row.transactionDate || ''),
+          stakeholderCategory: String(row.stakeholderCategory || ''),
+          name: String(row.name || ''),
+          email: String(row.email || ''),
+          contactNumber: String(row.contactNumber || ''),
+          sex: String(row.sex || ''),
+          age: String(row.age || ''),
+          serviceAvailed: String(row.serviceAvailed || ''),
+          event: String(row.event || ''),
+          department: String(row.department || ''),
+          form: String(row.form || ''),
+          formVersion: String(row.formVersion || ''),
+          answers: [],
+        };
+      }
+      if (row.question) {
+        groups[controlNo].answers.push({
+          question: String(row.question),
+          answer: String(row.answer || ''),
+        });
+      }
+    }
+
+    const groupList = Object.values(groups);
+    groupList.forEach((group, index) => {
+      doc.setFontSize(13);
+      doc.text(`DCS Stakeholder Feedback Management System - ${title}`, 14, 14);
+
+      // Respondent metadata table block
+      autoTable(doc, {
+        body: [
+          [
+            { content: 'Control No:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            group.controlNo,
+            { content: 'Submitted At:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            group.submittedAt
+          ],
+          [
+            { content: 'Stakeholder:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            group.stakeholderCategory,
+            { content: 'Service Availed:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            group.serviceAvailed
+          ],
+          [
+            { content: 'Name / Sex / Age:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            `${group.name || 'N/A'} (${group.sex || 'N/A'}, Age: ${group.age || 'N/A'})`,
+            { content: 'Email / Contact:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            `${group.email || 'N/A'} / ${group.contactNumber || 'N/A'}`
+          ],
+          [
+            { content: 'Event:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            group.event,
+            { content: 'Department / Form:', styles: { fontWeight: 'bold', fillColor: [240, 244, 255] } },
+            `${group.department} · ${group.form} (v${group.formVersion})`
+          ]
+        ],
+        startY: 20,
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2 },
+        columnStyles: {
+          0: { cellWidth: 40 },
+          1: { cellWidth: 90 },
+          2: { cellWidth: 40 },
+          3: { cellWidth: 90 }
+        }
+      });
+
+      // Survey responses table block
+      autoTable(doc, {
+        head: [['Question', 'Answer']],
+        body: group.answers.map((a: any) => [a.question, a.answer]),
+        startY: (doc as any).lastAutoTable.finalY + 6,
+        theme: 'striped',
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [0, 85, 255] },
+        columnStyles: {
+          0: { cellWidth: 140 },
+          1: { cellWidth: 120 }
+        }
+      });
+
+      if (index < groupList.length - 1) {
+        doc.addPage();
+      }
+    });
+  }
 
   const arrayBuffer = doc.output('arraybuffer');
   return new NextResponse(arrayBuffer, {

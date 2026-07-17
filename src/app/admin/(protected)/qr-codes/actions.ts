@@ -40,3 +40,27 @@ export async function createQRCode(eventId: string, expiresAt?: string) {
   revalidatePath('/admin/qr-codes');
   return qrCode.id;
 }
+
+export async function deleteQRCode(qrCodeId: string) {
+  const session = await requireAuth();
+  if (session.role !== 'ADMIN') {
+    throw new Error('FORBIDDEN');
+  }
+
+  const qrCode = await prisma.qRCode.findUnique({ where: { id: qrCodeId }, select: { id: true, event: { select: { name: true } } } });
+  if (!qrCode) {
+    throw new Error('QR code not found.');
+  }
+
+  await prisma.qRCode.delete({ where: { id: qrCodeId } });
+
+  await prisma.auditLog.create({
+    data: {
+      userId: session.userId,
+      action: 'DELETE_QR_CODE',
+      description: `Deleted QR code for event ${qrCode.event.name}.`,
+    },
+  });
+
+  revalidatePath('/admin/qr-codes');
+}

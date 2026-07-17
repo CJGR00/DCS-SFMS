@@ -13,10 +13,12 @@ export default async function DashboardPage() {
 
   return (
     <div style={{ maxWidth: '1180px', margin: '0 auto', display: 'grid', gap: '1.5rem' }}>
-      <header>
-        <p style={{ color: '#0055ff', fontWeight: 700, margin: 0 }}>ANALYTICS</p>
-        <h1 style={{ fontSize: '2rem', color: '#0f172a', margin: '0.35rem 0' }}>Feedback dashboard</h1>
-        <p style={{ color: '#64748b', margin: 0 }}>Live response volume, satisfaction signals, QR activity, and stakeholder distribution.</p>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <p style={{ color: '#0055ff', fontWeight: 700, margin: 0 }}>ANALYTICS</p>
+          <h1 style={{ fontSize: '2rem', color: '#0f172a', margin: '0.35rem 0' }}>Feedback dashboard</h1>
+          <p style={{ color: '#64748b', margin: 0 }}>Live response volume, satisfaction signals, QR activity, and stakeholder distribution.</p>
+        </div>
       </header>
 
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>

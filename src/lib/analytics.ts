@@ -121,15 +121,18 @@ export async function getReportRows() {
 
   return responses.flatMap((response) =>
     response.Answers.map((answer) => ({
-      responseId: response.id,
+      controlNo: response.controlNo ?? '',
       submittedAt: response.submittedAt.toISOString(),
+      transactionDate: response.transactionDate ?? '',
       stakeholderCategory: response.stakeholderCategory.name,
-      organization: response.organization ?? '',
       name: response.name ?? '',
       email: response.email ?? '',
       contactNumber: response.contactNumber ?? '',
+      sex: response.sex ?? '',
+      age: response.age ?? '',
+      serviceAvailed: response.serviceAvailed ?? '',
       event: response.form.event.name,
-      department: response.form.event.department,
+      department: 'Department of Computer Studies (DCS)',
       form: response.form.title,
       formVersion: response.form.version,
       question: answer.question.questionText,

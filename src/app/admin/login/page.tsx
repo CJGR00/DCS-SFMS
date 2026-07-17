@@ -78,6 +78,12 @@ export default function LoginPage() {
         background: '#f8fafc',
       }}>
         <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '400px' }}>
+          <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#596A83', textDecoration: 'none', fontSize: '0.9rem', marginBottom: '1.5rem', transition: 'color 0.2s' }}
+            onMouseOver={(e) => (e.currentTarget.style.color = '#0055FF')}
+            onMouseOut={(e) => (e.currentTarget.style.color = '#596A83')}
+          >
+            ← Back to Home
+          </a>
           <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.75rem', marginBottom: '0.5rem', letterSpacing: '-0.03em' }}>Sign in</h2>
           <p style={{ color: '#596A83', marginBottom: '2rem' }}>Enter your credentials to access the system.</p>
 
@@ -93,7 +99,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@sfms.local"
+              placeholder="Enter Email"
               required
               style={inputStyle}
             />
@@ -130,10 +136,6 @@ export default function LoginPage() {
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
-
-          <p style={{ marginTop: '2rem', color: '#94a3b8', fontSize: '0.85rem', textAlign: 'center' }}>
-            Default: admin@sfms.local / password123
-          </p>
         </form>
       </div>
     </div>

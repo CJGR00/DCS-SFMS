@@ -1,21 +1,39 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 
-export async function submitSurvey(formId: string, stakeholderCategoryId: string, formData: FormData) {
+export type FormState = {
+  success: boolean;
+  error: string;
+  submissionCount: number;
+};
+
+export async function submitSurvey(prevState: FormState, formData: FormData): Promise<FormState> {
+  const formId = formData.get('_formId') as string;
+  let stakeholderCategoryId = formData.get('_stakeholderCategoryId') as string;
+
+  // Fallback to native clientType radio button if React state/hidden input failed to synchronize
+  if (!stakeholderCategoryId) {
+    stakeholderCategoryId = formData.get('clientType') as string;
+  }
+
+  if (!formId || !stakeholderCategoryId) {
+    return { success: false, error: 'Please select a Client Type.', submissionCount: prevState.submissionCount };
+  }
+
   const form = await prisma.surveyForm.findUnique({
     where: { id: formId },
     include: { Questions: { select: { id: true } } },
   });
   const now = new Date();
   if (!form || form.status !== 'ACTIVE' || (form.scheduledStart && form.scheduledStart > now) || (form.scheduledEnd && form.scheduledEnd < now)) {
-    throw new Error('This survey is not currently accepting responses.');
+    return { success: false, error: 'This survey is not currently accepting responses.', submissionCount: prevState.submissionCount };
   }
 
   const category = await prisma.stakeholderCategory.findUnique({ where: { id: stakeholderCategoryId }, select: { id: true } });
   if (!category) {
-    throw new Error('Select a valid stakeholder category.');
+    return { success: false, error: 'Select a valid stakeholder category.', submissionCount: prevState.submissionCount };
   }
 
   const allowedQuestionIds = new Set(form.Questions.map((question) => question.id));
@@ -28,17 +46,30 @@ export async function submitSurvey(formId: string, stakeholderCategoryId: string
     .filter((answer) => allowedQuestionIds.has(answer.questionId) && answer.answerValue);
 
   const data = Object.fromEntries(formData.entries());
-  await prisma.response.create({
-    data: {
-      formId,
-      stakeholderCategoryId,
-      organization: data.organization?.toString() || data.serviceAvailed?.toString() || null,
-      name: data.name?.toString() || null,
-      email: data.email?.toString() || null,
-      contactNumber: data.contactNumber?.toString() || null,
-      Answers: { create: answers },
-    },
-  });
 
-  redirect(`/form/${formId}/success`);
+  try {
+    await prisma.response.create({
+      data: {
+        formId,
+        stakeholderCategoryId,
+        controlNo: data.controlNo?.toString() || null,
+        serviceAvailed: data.serviceAvailed?.toString() || null,
+        organization: data.organization?.toString() || null,
+        name: data.name?.toString() || null,
+        email: data.email?.toString() || null,
+        contactNumber: data.contactNumber?.toString() || null,
+        sex: data.sex?.toString() || null,
+        age: data.age?.toString() || null,
+        transactionDate: data.date?.toString() || null,
+        Answers: { create: answers },
+      },
+    });
+  } catch (error) {
+    return { success: false, error: 'Database error occurred: ' + (error instanceof Error ? error.message : String(error)), submissionCount: prevState.submissionCount };
+  }
+
+  revalidatePath('/admin/dashboard');
+  revalidatePath('/admin/reports');
+
+  return { success: true, error: '', submissionCount: prevState.submissionCount + 1 };
 }

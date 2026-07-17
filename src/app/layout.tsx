@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Stakeholder Feedback Management System",
+  title: "CvSU-Imus DCS SFMS",
   description: "Collect and analyze stakeholder feedback.",
 };
 

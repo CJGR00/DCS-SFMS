@@ -30,7 +30,7 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: '#f8fafc' }}>
       <aside style={{
-        width: '260px',
+        width: '300px',
         background: '#0B1120',
         color: '#f8fafc',
         display: 'flex',
@@ -39,8 +39,8 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
         flexShrink: 0,
       }}>
         <div style={{ padding: '0 1.5rem', marginBottom: '2.5rem' }}>
-          <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.5rem', color: '#fff', margin: 0 }}>SFMS</h2>
-          <p style={{ fontSize: '0.75rem', color: '#596A83', marginTop: '0.25rem' }}>Feedback Management</p>
+          <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.25rem', color: '#fff', margin: 0 }}>DCS Stakeholder Feedback Management System</h2>
+          <p style={{ fontSize: '0.75rem', color: '#596A83', marginTop: '0.25rem' }}>Admin Dashboard</p>
         </div>
 
         <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '0 0.75rem' }}>
@@ -64,7 +64,6 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
                   transition: 'all 0.15s ease',
                 }}
               >
-                <span style={{ fontSize: '0.8rem', width: '1.5rem', textAlign: 'center', fontWeight: 700 }}>{item.icon}</span>
                 {item.label}
               </Link>
             );

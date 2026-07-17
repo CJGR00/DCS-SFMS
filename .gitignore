@@ -1,7 +1,8 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies and build output
 /node_modules
+/.next
+/out
+/build
 /.pnp
 .pnp.*
 .yarn/*
@@ -10,34 +11,32 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Environment and local data
+.env*
+!.env.example
+*.db
+*.db-journal
+ngrok.exe
+ngrok-v3-stable-windows-amd64.zip
 
-# next.js
-/.next/
-/out/
+# Logs and diagnostics
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# production
-/build
-
-# misc
+# Editor and operating-system files
+.vscode/
+.idea/
 .DS_Store
 *.pem
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
+# Hosting and generated files
 .vercel
-
-# typescript
+/src/generated/prisma
 *.tsbuildinfo
 next-env.d.ts
 
-/src/generated/prisma
+# Local agent metadata
+.agents/
+CLAUDE.md
