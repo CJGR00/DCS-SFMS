@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
-export async function GET(_request: Request, context: RouteContext<'/api/qr-codes/[qrCodeId]'>) {
+export async function GET(_request: Request, context: { params: Promise<{ qrCodeId: string }> }) {
   const session = await requireAuth();
   if (session.role !== 'ADMIN') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

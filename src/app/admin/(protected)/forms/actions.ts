@@ -119,3 +119,58 @@ export async function createForm(draft: FormDraft) {
   revalidatePath('/scan');
   return form.id;
 }
+
+export async function deleteForm(formId: string) {
+  const session = await requireAuth();
+  if (session.role !== 'ADMIN') {
+    throw new Error('FORBIDDEN');
+  }
+
+  const form = await prisma.surveyForm.findUnique({
+    where: { id: formId },
+    select: { title: true, eventId: true },
+  });
+  if (!form) throw new Error('Form not found.');
+
+  await prisma.surveyForm.delete({ where: { id: formId } });
+
+  await prisma.auditLog.create({
+    data: {
+      userId: session.userId,
+      action: 'DELETE_FORM',
+      description: `Deleted form "${form.title}".`,
+    },
+  });
+
+  revalidatePath('/admin/forms');
+  revalidatePath('/scan');
+}
+
+export async function toggleFormStatus(formId: string, newStatus: 'DRAFT' | 'ACTIVE' | 'CLOSED') {
+  const session = await requireAuth();
+  if (session.role !== 'ADMIN') {
+    throw new Error('FORBIDDEN');
+  }
+
+  const form = await prisma.surveyForm.findUnique({
+    where: { id: formId },
+    select: { title: true },
+  });
+  if (!form) throw new Error('Form not found.');
+
+  await prisma.surveyForm.update({
+    where: { id: formId },
+    data: { status: newStatus },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      userId: session.userId,
+      action: 'UPDATE_FORM_STATUS',
+      description: `Changed form "${form.title}" status to ${newStatus}.`,
+    },
+  });
+
+  revalidatePath('/admin/forms');
+  revalidatePath('/scan');
+}

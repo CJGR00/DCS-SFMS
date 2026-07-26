@@ -67,27 +67,47 @@ export default function QRCodeList({ qrCodes, baseUrl }: { qrCodes: QRCode[]; ba
                 {scanUrl}
               </a>
             </div>
-            <button
-              onClick={() => handleDelete(qrCode.id, qrCode.event.name)}
-              disabled={isDeleting}
-              title="Delete QR code"
-              style={{
-                border: '1px solid #fca5a5',
-                borderRadius: '8px',
-                padding: '0.5rem 1rem',
-                background: '#fff',
-                color: '#dc2626',
-                cursor: isDeleting ? 'not-allowed' : 'pointer',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                whiteSpace: 'nowrap',
-                transition: 'background 0.15s',
-              }}
-              onMouseEnter={(e) => { if (!isDeleting) (e.currentTarget.style.background = '#fef2f2'); }}
-              onMouseLeave={(e) => { (e.currentTarget.style.background = '#fff'); }}
-            >
-              {isDeleting ? 'Deleting…' : 'Delete'}
-            </button>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <a
+                href={`/api/qr-codes/${qrCode.id}`}
+                download={`QR_${qrCode.event.name.replace(/[^a-zA-Z0-9]/g, '_')}.png`}
+                style={{
+                  border: '1px solid #0055ff',
+                  borderRadius: '8px',
+                  padding: '0.5rem 1rem',
+                  background: '#0055ff',
+                  color: '#fff',
+                  textDecoration: 'none',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  whiteSpace: 'nowrap',
+                  display: 'inline-block',
+                }}
+              >
+                Download PNG
+              </a>
+              <button
+                onClick={() => handleDelete(qrCode.id, qrCode.event.name)}
+                disabled={isDeleting}
+                title="Delete QR code"
+                style={{
+                  border: '1px solid #fca5a5',
+                  borderRadius: '8px',
+                  padding: '0.5rem 1rem',
+                  background: '#fff',
+                  color: '#dc2626',
+                  cursor: isDeleting ? 'not-allowed' : 'pointer',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  whiteSpace: 'nowrap',
+                  transition: 'background 0.15s',
+                }}
+                onMouseEnter={(e) => { if (!isDeleting) (e.currentTarget.style.background = '#fef2f2'); }}
+                onMouseLeave={(e) => { (e.currentTarget.style.background = '#fff'); }}
+              >
+                {isDeleting ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
           </article>
         );
       })}

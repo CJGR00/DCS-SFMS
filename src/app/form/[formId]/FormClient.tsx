@@ -59,14 +59,8 @@ export default function FormClient({
   // React to successful submissions
   useEffect(() => {
     if (state.success && state.submissionCount > 0) {
-      const prevCtrl = controlNumber;
-      setSuccessMessage(`Submitted successfully! Control No: ${prevCtrl}`);
-      setControlNumber(generateControlNumber());
-      setSelectedCategory('');
-      setFormKey((k) => k + 1); // Force form re-render to clear all inputs
-
-      const timer = setTimeout(() => setSuccessMessage(''), 6000);
-      return () => clearTimeout(timer);
+      const ctrl = state.controlNo || controlNumber;
+      window.location.href = `/form/${form.id}/success?ctrl=${encodeURIComponent(ctrl)}`;
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.submissionCount]);
@@ -230,7 +224,7 @@ export default function FormClient({
           </div>
 
           {/* Name, Email, Contact */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+          <div className="demographic-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
             <div>
               <label style={labelStyle}>Name (Optional)</label>
               <input type="text" name="name" style={inputStyle} />
@@ -355,6 +349,11 @@ export default function FormClient({
         <style jsx>{`
           .radio-label:hover {
             background: #f1f5f9;
+          }
+          @media (max-width: 600px) {
+            .demographic-grid-3 {
+              grid-template-columns: 1fr !important;
+            }
           }
         `}</style>
       </form>

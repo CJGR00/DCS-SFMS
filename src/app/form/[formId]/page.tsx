@@ -1,8 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
 import FormClient from './FormClient';
-
-const prisma = new PrismaClient();
 
 export default async function FormPage({ params }: { params: Promise<{ formId: string }> }) {
   const resolvedParams = await params;

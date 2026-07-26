@@ -1,8 +1,14 @@
 import QRCodeManager from './QRCodeManager';
 import QRCodeList from './QRCodeList';
 import { prisma } from '@/lib/prisma';
+import { requireAuth } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 
 export default async function QRCodesPage() {
+  const session = await requireAuth();
+  if (session.role !== 'ADMIN') {
+    redirect('/admin/dashboard');
+  }
   const [events, qrCodes] = await Promise.all([
     prisma.event.findMany({
       include: { Forms: { where: { status: 'ACTIVE' }, orderBy: { createdAt: 'desc' }, take: 1 } },

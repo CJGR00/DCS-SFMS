@@ -7,10 +7,18 @@ const allowedOrigins = ["localhost:3000", "localhost:3001", publicAppHost].filte
 );
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: allowedOrigins,
+  allowedDevOrigins: [
+    'trapezoid-perjury-courier.ngrok-free.dev',
+    '192.168.1.8:3000',
+  ],
   experimental: {
     serverActions: {
-      allowedOrigins,
+      allowedOrigins: [
+        'trapezoid-perjury-courier.ngrok-free.dev',
+        'localhost:3000',
+        'localhost:3001',
+        '192.168.1.8:3000',
+      ],
     },
   },
 };

@@ -1,8 +1,6 @@
 const reportTypes = [
   { id: 'summary', label: 'Summary report', description: 'Overall totals, satisfaction rate, response trend, and stakeholder mix.' },
   { id: 'stakeholder', label: 'Stakeholder report', description: 'Response details grouped for stakeholder category review.' },
-  { id: 'event', label: 'Event report', description: 'Event, department, form, and answer-level exports.' },
-  { id: 'accreditation', label: 'Accreditation report', description: 'Complete evidence-ready response export for accreditation packets.' },
 ];
 
 const formats = ['pdf', 'xlsx', 'csv'];

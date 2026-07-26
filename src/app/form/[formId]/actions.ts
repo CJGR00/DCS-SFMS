@@ -7,6 +7,7 @@ export type FormState = {
   success: boolean;
   error: string;
   submissionCount: number;
+  controlNo?: string;
 };
 
 export async function submitSurvey(prevState: FormState, formData: FormData): Promise<FormState> {
@@ -71,5 +72,5 @@ export async function submitSurvey(prevState: FormState, formData: FormData): Pr
   revalidatePath('/admin/dashboard');
   revalidatePath('/admin/reports');
 
-  return { success: true, error: '', submissionCount: prevState.submissionCount + 1 };
+  return { success: true, error: '', submissionCount: prevState.submissionCount + 1, controlNo: data.controlNo?.toString() };
 }
