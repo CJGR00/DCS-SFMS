@@ -2,80 +2,192 @@ import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div className="page-wrapper">
-      <main className="content-pane">
-        <header className="nav-header">
-          <div className="department-lockup">
-            Computer Studies Dept.
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #0B1120 0%, #1E293B 100%)',
+      color: '#FFFFFF',
+      fontFamily: 'Inter, system-ui, sans-serif',
+      display: 'flex',
+      flexDirection: 'column'
+    }}>
+      {/* Header (Admin Login Button Removed - Req #4) */}
+      <header style={{
+        maxWidth: '1200px',
+        width: '100%',
+        margin: '0 auto',
+        padding: '2rem 1.5rem',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+          <div style={{
+            width: '42px', height: '42px', borderRadius: '10px',
+            background: 'linear-gradient(135deg, #006633, #008844)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontWeight: 900, fontSize: '1.2rem', color: '#FFF'
+          }}>
+            CS
           </div>
-          <Link href="/admin/login" className="btn-secondary">
-            System Admin
-          </Link>
-        </header>
+          <div>
+            <span style={{ fontSize: '1.1rem', fontWeight: 800, letterSpacing: '0.02em', display: 'block', color: '#F8FAFC' }}>
+              CvSU — Imus Campus
+            </span>
+            <span style={{ fontSize: '0.85rem', color: '#94A3B8', fontWeight: 500 }}>
+              Department of Computer Studies
+            </span>
+          </div>
+        </div>
+      </header>
 
-        <section>
-          <h1 className="hero-statement" style={{ fontSize: '2.5rem', lineHeight: 1.25 }}>
-            CvSU-Imus <br />
-            DCS SFMS
-          </h1>
-          
-          <p className="hero-context">
-            A precision instrument for capturing, structuring, and analyzing stakeholder telemetry. Deploy forms instantly via QR. Monitor satisfaction metrics in real-time.
-          </p>
-        </section>
-        
-        <footer style={{ marginTop: '4rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-          System Version 1.0.0 — Continuous Accreditation
-        </footer>
+      {/* Hero Body */}
+      <main style={{
+        flex: 1,
+        maxWidth: '1000px',
+        width: '100%',
+        margin: '0 auto',
+        padding: '3rem 1.5rem 5rem',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center'
+      }}>
+        <span style={{
+          display: 'inline-block',
+          padding: '0.4rem 1rem',
+          borderRadius: '20px',
+          background: 'rgba(0, 102, 51, 0.25)',
+          border: '1px solid #006633',
+          color: '#4ADE80',
+          fontWeight: 700,
+          fontSize: '0.9rem',
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          marginBottom: '1.5rem'
+        }}>
+          CvSU HRDO-QF-07 Compliant System
+        </span>
+
+        {/* Large Prominent System Title (Req #4) */}
+        <h1 style={{
+          fontFamily: 'Space Grotesk, sans-serif',
+          fontSize: 'clamp(2.5rem, 6vw, 4.2rem)',
+          fontWeight: 900,
+          lineHeight: 1.15,
+          color: '#FFFFFF',
+          margin: '0 0 1.5rem',
+          letterSpacing: '-0.03em'
+        }}>
+          Stakeholder Feedback <br />
+          <span style={{ color: '#38BDF8' }}>Management System</span>
+        </h1>
+
+        <p style={{
+          maxWidth: '680px',
+          fontSize: '1.2rem',
+          lineHeight: 1.7,
+          color: '#94A3B8',
+          margin: '0 0 3rem'
+        }}>
+          A streamlined digital platform designed for capturing, structuring, and analyzing stakeholder telemetry. Deploy instant feedback surveys via QR code and track satisfaction metrics in real-time.
+        </p>
+
+        {/* Minimal Non-Dominant QR Code Preview Section (Req #4) */}
+        <div style={{
+          background: 'rgba(255, 255, 255, 0.05)',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          borderRadius: '16px',
+          padding: '1.5rem 2rem',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '1.5rem',
+          flexWrap: 'nowrap',
+          justifyContent: 'center',
+          maxWidth: '500px',
+          margin: '0 auto 2.5rem'
+        }}>
+          {/* Small 60px icon QR */}
+          <div style={{
+            width: '64px',
+            height: '64px',
+            background: '#FFFFFF',
+            borderRadius: '10px',
+            padding: '6px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          }}>
+            <svg width="52" height="52" viewBox="0 0 240 240" fill="none">
+              <rect width="240" height="240" fill="white"/>
+              <rect x="20" y="20" width="60" height="60" stroke="#0B1120" strokeWidth="12"/>
+              <rect x="36" y="36" width="28" height="28" fill="#0B1120"/>
+              <rect x="160" y="20" width="60" height="60" stroke="#0B1120" strokeWidth="12"/>
+              <rect x="176" y="36" width="28" height="28" fill="#0B1120"/>
+              <rect x="20" y="160" width="60" height="60" stroke="#0B1120" strokeWidth="12"/>
+              <rect x="36" y="176" width="28" height="28" fill="#0B1120"/>
+              <rect x="100" y="20" width="16" height="40" fill="#0B1120"/>
+              <rect x="130" y="50" width="16" height="30" fill="#0055FF"/>
+              <rect x="105" y="100" width="60" height="16" fill="#0B1120"/>
+            </svg>
+          </div>
+          <div style={{ textAlign: 'left' }}>
+            <strong style={{ display: 'block', fontSize: '1.1rem', color: '#F8FAFC' }}>
+              Instant Mobile QR Access
+            </strong>
+            <span style={{ fontSize: '0.95rem', color: '#94A3B8' }}>
+              Scan event QR codes with any smartphone camera to answer.
+            </span>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <Link
+            href="/admin/login"
+            style={{
+              padding: '1rem 2rem',
+              borderRadius: '12px',
+              background: '#0055FF',
+              color: '#FFFFFF',
+              fontWeight: 800,
+              fontSize: '1.1rem',
+              textDecoration: 'none',
+              fontFamily: 'Space Grotesk, sans-serif'
+            }}
+          >
+            Access Admin Portal
+          </Link>
+          <Link
+            href="/admin/login"
+            style={{
+              padding: '1rem 2rem',
+              borderRadius: '12px',
+              background: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.15)',
+              color: '#E2E8F0',
+              fontWeight: 700,
+              fontSize: '1.1rem',
+              textDecoration: 'none',
+              fontFamily: 'Space Grotesk, sans-serif'
+            }}
+          >
+            System Info
+          </Link>
+        </div>
       </main>
 
-      <aside className="visual-pane">
-        {/* A highly specific, distinctive visual element: A glowing, scanning QR code interface representing the core interaction of the product */}
-        <div className="qr-container">
-          <div className="qr-corner qr-tl"></div>
-          <div className="qr-corner qr-tr"></div>
-          <div className="qr-corner qr-bl"></div>
-          <div className="qr-corner qr-br"></div>
-          <div className="scanning-line"></div>
-          
-          {/* Abstract SVG representation of a QR code */}
-          <svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="240" height="240" fill="white"/>
-            {/* Top Left Target */}
-            <rect x="20" y="20" width="60" height="60" stroke="#0B1120" strokeWidth="12"/>
-            <rect x="36" y="36" width="28" height="28" fill="#0B1120"/>
-            
-            {/* Top Right Target */}
-            <rect x="160" y="20" width="60" height="60" stroke="#0B1120" strokeWidth="12"/>
-            <rect x="176" y="36" width="28" height="28" fill="#0B1120"/>
-            
-            {/* Bottom Left Target */}
-            <rect x="20" y="160" width="60" height="60" stroke="#0B1120" strokeWidth="12"/>
-            <rect x="36" y="176" width="28" height="28" fill="#0B1120"/>
-            
-            {/* Random Data Blocks */}
-            <rect x="100" y="20" width="16" height="40" fill="#0B1120"/>
-            <rect x="130" y="20" width="16" height="16" fill="#0B1120"/>
-            <rect x="130" y="50" width="16" height="30" fill="#0055FF"/>
-            
-            <rect x="20" y="100" width="40" height="16" fill="#0B1120"/>
-            <rect x="75" y="100" width="16" height="40" fill="#0055FF"/>
-            <rect x="105" y="100" width="60" height="16" fill="#0B1120"/>
-            <rect x="180" y="100" width="40" height="40" fill="#0B1120"/>
-            
-            <rect x="105" y="130" width="16" height="16" fill="#0B1120"/>
-            <rect x="135" y="130" width="40" height="16" fill="#0055FF"/>
-            
-            <rect x="100" y="160" width="40" height="16" fill="#0B1120"/>
-            <rect x="155" y="160" width="16" height="60" fill="#0B1120"/>
-            <rect x="185" y="160" width="35" height="16" fill="#0B1120"/>
-            
-            <rect x="100" y="190" width="16" height="30" fill="#0055FF"/>
-            <rect x="130" y="190" width="16" height="30" fill="#0B1120"/>
-            <rect x="185" y="190" width="35" height="30" fill="#0B1120"/>
-          </svg>
-        </div>
-      </aside>
+      {/* Clean Footer */}
+      <footer style={{
+        borderTop: '1px solid rgba(255,255,255,0.1)',
+        padding: '1.5rem',
+        textAlign: 'center',
+        fontSize: '0.95rem',
+        color: '#64748B'
+      }}>
+        Department of Computer Studies · Cavite State University - Imus Campus © 2026
+      </footer>
     </div>
   );
 }

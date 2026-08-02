@@ -15,16 +15,18 @@ model User {
   name      String
   email     String   @unique
   password  String
-  role      String   // "ADMIN", "DEPT_HEAD", "QA_OFFICER"
+  role      String   // "SUPER_ADMIN", "ADMIN", "DEPT_HEAD", "QA_OFFICER"
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
-  
+
   AuditLogs AuditLog[]
+  ReportRequests ReportRequest[]
 }
 
 model StakeholderCategory {
   id        String   @id @default(cuid())
   name      String   @unique
-  
+
   Events    Event[]
   Responses Response[]
 }
@@ -37,7 +39,7 @@ model Event {
   stakeholderCategory   StakeholderCategory @relation(fields: [stakeholderCategoryId], references: [id])
   createdBy             String
   createdAt             DateTime @default(now())
-  
+
   QRCodes   QRCode[]
   Forms     SurveyForm[]
 }
@@ -49,6 +51,7 @@ model QRCode {
   codeString  String    @unique
   expiresAt   DateTime?
   scanCount   Int       @default(0)
+  archivedAt  DateTime?
   createdAt   DateTime  @default(now())
 }
 
@@ -57,12 +60,17 @@ model SurveyForm {
   eventId        String
   event          Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
   title          String
+  academicYear   String?   // e.g. "AY 2026–2027"
+  semester       String?   // "First Semester", "Midyear", "Second Semester"
   version        Int       @default(1)
-  status         String    @default("DRAFT") // "DRAFT", "ACTIVE", "CLOSED"
+  status         String    @default("DRAFT") // "DRAFT", "ACTIVE", "CLOSED", "ARCHIVED"
   scheduledStart DateTime?
   scheduledEnd   DateTime?
+  archivedAt     DateTime?
+  archivedBy     String?
+  createdBy      String?
   createdAt      DateTime  @default(now())
-  
+
   Questions FormQuestion[]
   Responses Response[]
 }
@@ -75,7 +83,7 @@ model FormQuestion {
   questionType String     // "LIKERT", "MULTIPLE_CHOICE", "CHECKBOXES", "TEXT", "YES_NO", "RATING"
   order        Int
   optionsJson  String?    // Stored as JSON string
-  
+
   Answers ResponseAnswer[]
 }
 
@@ -86,16 +94,20 @@ model Response {
   stakeholderCategoryId String
   stakeholderCategory   StakeholderCategory @relation(fields: [stakeholderCategoryId], references: [id])
   controlNo             String?
+  agency                String?
   organization          String?
   serviceAvailed        String?
   name                  String?
   email                 String?
   contactNumber         String?
+  purposeOfVisit        String?
+  attendingStaff        String?
+  dateOfVisit           String?
   sex                   String?
   age                   String?
   transactionDate       String?
   submittedAt           DateTime            @default(now())
-  
+
   Answers ResponseAnswer[]
 }
 
@@ -111,8 +123,24 @@ model ResponseAnswer {
 model AuditLog {
   id          String   @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id])
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   action      String
+  module      String?
   description String
+  ipAddress   String?
   createdAt   DateTime @default(now())
+}
+
+model ReportRequest {
+  id            String    @id @default(cuid())
+  requestedBy   String
+  requester     User      @relation(fields: [requestedBy], references: [id], onDelete: Cascade)
+  academicYear  String
+  semester      String
+  reportType    String
+  status        String    @default("PENDING") // "PENDING", "APPROVED", "REJECTED"
+  reviewedBy    String?
+  rejectionNote String?
+  requestedAt   DateTime  @default(now())
+  reviewedAt    DateTime?
 }

@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma';
 
 export async function createQRCode(eventId: string, expiresAt?: string) {
   const session = await requireAuth();
-  if (session.role !== 'ADMIN') {
+  if (!['SUPER_ADMIN', 'ADMIN'].includes(session.role)) {
     throw new Error('FORBIDDEN');
   }
 
@@ -33,6 +33,7 @@ export async function createQRCode(eventId: string, expiresAt?: string) {
     data: {
       userId: session.userId,
       action: 'CREATE_QR_CODE',
+      module: 'QR_CODES',
       description: `Created QR code for event ${event.name}.`,
     },
   });
@@ -41,9 +42,9 @@ export async function createQRCode(eventId: string, expiresAt?: string) {
   return qrCode.id;
 }
 
-export async function deleteQRCode(qrCodeId: string) {
+export async function archiveQRCode(qrCodeId: string) {
   const session = await requireAuth();
-  if (session.role !== 'ADMIN') {
+  if (!['SUPER_ADMIN', 'ADMIN'].includes(session.role)) {
     throw new Error('FORBIDDEN');
   }
 
@@ -52,13 +53,17 @@ export async function deleteQRCode(qrCodeId: string) {
     throw new Error('QR code not found.');
   }
 
-  await prisma.qRCode.delete({ where: { id: qrCodeId } });
+  await prisma.qRCode.update({
+    where: { id: qrCodeId },
+    data: { archivedAt: new Date() },
+  });
 
   await prisma.auditLog.create({
     data: {
       userId: session.userId,
-      action: 'DELETE_QR_CODE',
-      description: `Deleted QR code for event ${qrCode.event.name}.`,
+      action: 'ARCHIVE_QR_CODE',
+      module: 'QR_CODES',
+      description: `Archived QR code for event ${qrCode.event.name}.`,
     },
   });
 

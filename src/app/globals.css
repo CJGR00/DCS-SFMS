@@ -23,6 +23,8 @@ body {
   background-color: var(--white);
   color: var(--text-main);
   min-height: 100vh;
+  font-size: 1.05rem; /* Increased readability base (Req #6) */
+  line-height: 1.6;
   /* An architectural, blueprint-like grid background fitting for a Computer Studies Dept */
   background-image: 
     linear-gradient(var(--off-white) 1px, transparent 1px),

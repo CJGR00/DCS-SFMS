@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { deleteForm, toggleFormStatus } from './actions';
+import { archiveForm, toggleFormStatus } from './actions';
 
 type FormItem = {
   id: string;
   title: string;
+  academicYear?: string | null;
+  semester?: string | null;
   status: 'DRAFT' | 'ACTIVE' | 'CLOSED' | string;
   event: { name: string };
   _count: { Questions: number; Responses: number };
@@ -15,13 +17,13 @@ type FormItem = {
 export default function FormListClient({ forms }: { forms: FormItem[] }) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Are you sure you want to delete form "${title}"?`)) return;
+  const handleArchive = async (id: string, title: string) => {
+    if (!confirm(`Move form "${title}" to Trash/Archive? Existing response data will be preserved safely.`)) return;
     setLoadingId(id);
     try {
-      await deleteForm(id);
+      await archiveForm(id);
     } catch {
-      alert('Failed to delete form.');
+      alert('Failed to archive form.');
     } finally {
       setLoadingId(null);
     }
@@ -40,11 +42,11 @@ export default function FormListClient({ forms }: { forms: FormItem[] }) {
   };
 
   if (forms.length === 0) {
-    return <p style={{ color: '#64748b' }}>No forms have been created yet.</p>;
+    return <p style={{ color: '#64748b' }}>No active forms have been created yet.</p>;
   }
 
   return (
-    <div style={{ display: 'grid', gap: '0.75rem' }}>
+    <div style={{ display: 'grid', gap: '0.85rem' }}>
       {forms.map((form) => {
         const isLoading = loadingId === form.id;
         return (
@@ -55,9 +57,9 @@ export default function FormListClient({ forms }: { forms: FormItem[] }) {
               justifyContent: 'space-between',
               gap: '1rem',
               alignItems: 'center',
-              border: '1px solid #e2e8f0',
-              borderRadius: '10px',
-              padding: '1rem 1.25rem',
+              border: '2px solid #e2e8f0',
+              borderRadius: '12px',
+              padding: '1.15rem 1.35rem',
               background: '#fff',
               opacity: isLoading ? 0.6 : 1,
             }}
@@ -65,12 +67,12 @@ export default function FormListClient({ forms }: { forms: FormItem[] }) {
             <div>
               <Link
                 href={`/form/${form.id}`}
-                style={{ color: '#0f172a', fontWeight: 600, textDecoration: 'none' }}
+                style={{ color: '#0f172a', fontWeight: 700, fontSize: '1.15rem', textDecoration: 'none' }}
               >
                 {form.title}
               </Link>
-              <p style={{ color: '#64748b', margin: '0.35rem 0 0', fontSize: '0.9rem' }}>
-                {form.event.name} · {form._count.Questions} questions · {form._count.Responses} responses
+              <p style={{ color: '#64748b', margin: '0.4rem 0 0', fontSize: '1rem' }}>
+                {form.event.name} · <strong style={{ color: '#0055ff' }}>{form.academicYear || 'AY 2026–2027'} ({form.semester || 'First Semester'})</strong> · {form._count.Questions} questions · {form._count.Responses} responses
               </p>
             </div>
 
@@ -82,10 +84,10 @@ export default function FormListClient({ forms }: { forms: FormItem[] }) {
                   background: form.status === 'ACTIVE' ? '#dcfce7' : '#f1f5f9',
                   color: form.status === 'ACTIVE' ? '#15803d' : '#475569',
                   border: 'none',
-                  borderRadius: '6px',
-                  padding: '0.35rem 0.75rem',
+                  borderRadius: '8px',
+                  padding: '0.5rem 0.85rem',
                   fontWeight: 700,
-                  fontSize: '0.8rem',
+                  fontSize: '0.9rem',
                   cursor: 'pointer',
                 }}
               >
@@ -93,20 +95,21 @@ export default function FormListClient({ forms }: { forms: FormItem[] }) {
               </button>
 
               <button
-                onClick={() => handleDelete(form.id, form.title)}
+                onClick={() => handleArchive(form.id, form.title)}
                 disabled={isLoading}
+                title="Move to Trash / Archive"
                 style={{
-                  background: '#fef2f2',
-                  color: '#dc2626',
-                  border: '1px solid #fca5a5',
-                  borderRadius: '6px',
-                  padding: '0.35rem 0.75rem',
-                  fontWeight: 600,
-                  fontSize: '0.8rem',
+                  background: '#FEF2F2',
+                  color: '#DC2626',
+                  border: '1.5px solid #FCA5A5',
+                  borderRadius: '8px',
+                  padding: '0.5rem 0.85rem',
+                  fontWeight: 700,
+                  fontSize: '0.9rem',
                   cursor: 'pointer',
                 }}
               >
-                Delete
+                🗑️ Archive
               </button>
             </div>
           </div>

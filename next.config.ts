@@ -8,15 +8,26 @@ const allowedOrigins = ["localhost:3000", "localhost:3001", publicAppHost].filte
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: [
-    'trapezoid-perjury-courier.ngrok-free.dev',
+    '*.ngrok-free.app',
+    '*.ngrok-free.dev',
+    '*.trycloudflare.com',
+    '*.pinggy.link',
+    '*.pinggy.net',
+    'localhost:3000',
+    '192.168.1.12:3000',
     '192.168.1.8:3000',
   ],
   experimental: {
     serverActions: {
       allowedOrigins: [
-        'trapezoid-perjury-courier.ngrok-free.dev',
+        '*.ngrok-free.app',
+        '*.ngrok-free.dev',
+        '*.trycloudflare.com',
+        '*.pinggy.link',
+        '*.pinggy.net',
         'localhost:3000',
         'localhost:3001',
+        '192.168.1.12:3000',
         '192.168.1.8:3000',
       ],
     },

@@ -32,6 +32,8 @@ const emptyQuestion = (): QuestionDraft => ({
 export default function FormBuilder({ categories }: { categories: Category[] }) {
   const [draft, setDraft] = useState<FormDraft>({
     title: '',
+    academicYear: 'AY 2026–2027',
+    semester: 'First Semester',
     version: 1,
     eventName: '',
     department: 'Computer Studies Department',
@@ -63,7 +65,7 @@ export default function FormBuilder({ categories }: { categories: Category[] }) 
     setIsSaving(true);
     try {
       await createForm(draft);
-      setSuccess('Form created successfully.');
+      setSuccess('Form and corresponding QR record generated successfully.');
       setDraft((current) => ({ ...current, title: '', eventName: '', questions: [emptyQuestion()] }));
       window.location.assign('/admin/forms');
     } catch (caughtError) {
@@ -76,12 +78,17 @@ export default function FormBuilder({ categories }: { categories: Category[] }) 
   return (
     <form onSubmit={save} style={{ display: 'grid', gap: '1.5rem' }}>
       <section style={sectionStyle}>
-        <h2 style={headingStyle}>Form details</h2>
+        <h2 style={headingStyle}>Form & Academic Period Configuration</h2>
+        <p style={{ color: '#64748B', fontSize: '0.95rem', margin: '0.25rem 0 1rem' }}>
+          Review and edit Academic Year, Semester, and event details before generating the survey form.
+        </p>
         <div style={gridStyle}>
+          <Field label="Academic Year (Editable)"><input required value={draft.academicYear} onChange={(event) => updateDraft('academicYear', event.target.value)} style={inputStyle} placeholder="e.g. AY 2026–2027" /></Field>
+          <Field label="Semester"><select value={draft.semester} onChange={(event) => updateDraft('semester', event.target.value as FormDraft['semester'])} style={inputStyle}><option value="First Semester">First Semester</option><option value="Midyear">Midyear</option><option value="Second Semester">Second Semester</option></select></Field>
           <Field label="Form title"><input required value={draft.title} onChange={(event) => updateDraft('title', event.target.value)} style={inputStyle} placeholder="e.g. Industry Partner Satisfaction Survey" /></Field>
+          <Field label="Event name"><input required value={draft.eventName} onChange={(event) => updateDraft('eventName', event.target.value)} style={inputStyle} placeholder="e.g. 2026 Industry Consultation" /></Field>
           <Field label="Status"><select value={draft.status} onChange={(event) => updateDraft('status', event.target.value as FormDraft['status'])} style={inputStyle}><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="CLOSED">Closed</option></select></Field>
           <Field label="Version"><input required type="number" min="1" step="1" value={draft.version} onChange={(event) => updateDraft('version', Number(event.target.value))} style={inputStyle} /></Field>
-          <Field label="Event name"><input required value={draft.eventName} onChange={(event) => updateDraft('eventName', event.target.value)} style={inputStyle} placeholder="e.g. 2026 Industry Consultation" /></Field>
           <Field label="Department"><input required value={draft.department} onChange={(event) => updateDraft('department', event.target.value)} style={inputStyle} /></Field>
           <Field label="Stakeholder category"><select required value={draft.stakeholderCategoryId} onChange={(event) => updateDraft('stakeholderCategoryId', event.target.value)} style={inputStyle}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></Field>
           <Field label="Schedule (optional)"><div style={{ display: 'flex', gap: '0.5rem' }}><input type="datetime-local" value={draft.scheduledStart ?? ''} onChange={(event) => updateDraft('scheduledStart', event.target.value)} style={inputStyle} aria-label="Start date" /><input type="datetime-local" value={draft.scheduledEnd ?? ''} onChange={(event) => updateDraft('scheduledEnd', event.target.value)} style={inputStyle} aria-label="End date" /></div></Field>

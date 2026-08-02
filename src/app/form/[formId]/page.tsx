@@ -28,8 +28,8 @@ export default async function FormPage({ params }: { params: Promise<{ formId: s
   });
 
   return (
-    <div style={{ minHeight: '100vh', padding: '4vw', backgroundColor: '#f8fafc' }}>
-      <main style={{ maxWidth: '800px', margin: '0 auto', background: '#fff', borderRadius: '16px', boxShadow: '0 10px 40px rgba(0,0,0,0.05)', padding: '3rem' }}>
+    <div className="form-page-wrapper">
+      <main className="form-page-main">
         <FormClient
           form={form}
           formTitle={form.title}
@@ -37,6 +37,30 @@ export default async function FormPage({ params }: { params: Promise<{ formId: s
           categories={categories.map(c => ({ id: c.id, name: c.name }))}
         />
       </main>
+
+      <style>{`
+        * {
+          box-sizing: border-box;
+        }
+        .form-page-wrapper {
+          min-height: 100vh;
+          padding: 2.5rem 1.5rem;
+          background-color: #f8fafc;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+        .form-page-main {
+          width: 100%;
+          max-width: 900px;
+          box-sizing: border-box;
+        }
+        @media (max-width: 768px) {
+          .form-page-wrapper {
+            padding: 0.5rem;
+          }
+        }
+      `}</style>
     </div>
   );
 }

@@ -12,6 +12,8 @@ export type QuestionDraft = {
 
 export type FormDraft = {
   title: string;
+  academicYear: string;
+  semester: 'First Semester' | 'Midyear' | 'Second Semester';
   version: number;
   eventName: string;
   department: string;
@@ -39,7 +41,7 @@ function parseDate(value: string | undefined, field: string) {
 
 export async function createForm(draft: FormDraft) {
   const session = await requireAuth();
-  if (session.role !== 'ADMIN') {
+  if (!['SUPER_ADMIN', 'ADMIN'].includes(session.role)) {
     throw new Error('FORBIDDEN');
   }
 
@@ -85,10 +87,13 @@ export async function createForm(draft: FormDraft) {
     data: {
       eventId: event.id,
       title,
+      academicYear: draft.academicYear.trim() || 'AY 2026–2027',
+      semester: draft.semester || 'First Semester',
       version: draft.version,
       status: draft.status,
       scheduledStart,
       scheduledEnd,
+      createdBy: session.email,
       Questions: {
         create: questions.map((question, index) => {
           const options = question.options.map((option) => option.trim()).filter(Boolean);
@@ -111,24 +116,93 @@ export async function createForm(draft: FormDraft) {
     data: {
       userId: session.userId,
       action: 'CREATE_FORM',
-      description: `Created form ${form.title} for event ${event.name}.`,
+      module: 'FORMS',
+      description: `Created form "${form.title}" for ${draft.academicYear} (${draft.semester}).`,
     },
   });
 
   revalidatePath('/admin/forms');
-  revalidatePath('/scan');
+  revalidatePath('/admin/archive');
   return form.id;
 }
 
-export async function deleteForm(formId: string) {
+export async function archiveForm(formId: string) {
   const session = await requireAuth();
-  if (session.role !== 'ADMIN') {
+  if (!['SUPER_ADMIN', 'ADMIN'].includes(session.role)) {
     throw new Error('FORBIDDEN');
   }
 
   const form = await prisma.surveyForm.findUnique({
     where: { id: formId },
-    select: { title: true, eventId: true },
+    select: { title: true, status: true },
+  });
+  if (!form) throw new Error('Form not found.');
+
+  await prisma.surveyForm.update({
+    where: { id: formId },
+    data: {
+      status: 'ARCHIVED',
+      archivedAt: new Date(),
+      archivedBy: session.email,
+    },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      userId: session.userId,
+      action: 'ARCHIVE_FORM',
+      module: 'FORMS',
+      description: `Archived form "${form.title}".`,
+    },
+  });
+
+  revalidatePath('/admin/forms');
+  revalidatePath('/admin/archive');
+}
+
+export async function restoreForm(formId: string) {
+  const session = await requireAuth();
+  if (!['SUPER_ADMIN', 'ADMIN'].includes(session.role)) {
+    throw new Error('FORBIDDEN');
+  }
+
+  const form = await prisma.surveyForm.findUnique({
+    where: { id: formId },
+    select: { title: true },
+  });
+  if (!form) throw new Error('Form not found.');
+
+  await prisma.surveyForm.update({
+    where: { id: formId },
+    data: {
+      status: 'ACTIVE',
+      archivedAt: null,
+      archivedBy: null,
+    },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      userId: session.userId,
+      action: 'RESTORE_FORM',
+      module: 'FORMS',
+      description: `Restored form "${form.title}" from archive.`,
+    },
+  });
+
+  revalidatePath('/admin/forms');
+  revalidatePath('/admin/archive');
+}
+
+export async function deleteFormPermanently(formId: string) {
+  const session = await requireAuth();
+  if (session.role !== 'SUPER_ADMIN') {
+    throw new Error('FORBIDDEN: Only Super Admin can permanently delete records.');
+  }
+
+  const form = await prisma.surveyForm.findUnique({
+    where: { id: formId },
+    select: { title: true },
   });
   if (!form) throw new Error('Form not found.');
 
@@ -137,18 +211,19 @@ export async function deleteForm(formId: string) {
   await prisma.auditLog.create({
     data: {
       userId: session.userId,
-      action: 'DELETE_FORM',
-      description: `Deleted form "${form.title}".`,
+      action: 'PERMANENT_DELETE_FORM',
+      module: 'FORMS',
+      description: `Permanently deleted form "${form.title}".`,
     },
   });
 
   revalidatePath('/admin/forms');
-  revalidatePath('/scan');
+  revalidatePath('/admin/archive');
 }
 
 export async function toggleFormStatus(formId: string, newStatus: 'DRAFT' | 'ACTIVE' | 'CLOSED') {
   const session = await requireAuth();
-  if (session.role !== 'ADMIN') {
+  if (!['SUPER_ADMIN', 'ADMIN'].includes(session.role)) {
     throw new Error('FORBIDDEN');
   }
 
@@ -167,6 +242,7 @@ export async function toggleFormStatus(formId: string, newStatus: 'DRAFT' | 'ACT
     data: {
       userId: session.userId,
       action: 'UPDATE_FORM_STATUS',
+      module: 'FORMS',
       description: `Changed form "${form.title}" status to ${newStatus}.`,
     },
   });

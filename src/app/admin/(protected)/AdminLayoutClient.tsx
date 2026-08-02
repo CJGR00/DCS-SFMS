@@ -12,10 +12,16 @@ interface SessionPayload {
 }
 
 const navItems = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: 'D', roles: ['ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
-  { href: '/admin/forms', label: 'Forms', icon: 'F', roles: ['ADMIN'] },
-  { href: '/admin/qr-codes', label: 'QR Codes', icon: 'Q', roles: ['ADMIN'] },
-  { href: '/admin/reports', label: 'Reports', icon: 'R', roles: ['ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
+  { href: '/admin/dashboard', label: 'Dashboard', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
+  { href: '/admin/forms', label: 'Form Builder', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/qr-codes', label: 'QR Access', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/archive', label: 'Trash / Archive', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/reports', label: 'Reports', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
+  { href: '/admin/report-requests', label: 'Report Approvals', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/users', label: 'User Management', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/system-control', label: '⚙️ System Control', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/activity-log', label: 'Activity Log', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/credits', label: 'Credits', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
 ];
 
 export default function AdminLayoutClient({ session, children }: { session: SessionPayload; children: React.ReactNode }) {
@@ -34,16 +40,21 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
       <style>{`
         .admin-layout { display: flex; min-height: 100vh; background: #f8fafc; }
         .admin-sidebar {
-          width: 300px;
+          width: 320px;
           background: #0B1120;
           color: #f8fafc;
           display: flex;
           flex-direction: column;
           padding: 2rem 0;
           flex-shrink: 0;
+          position: sticky;
+          top: 0;
+          height: 100vh;
+          overflow-y: auto;
+          z-index: 50;
           transition: transform 0.3s ease;
         }
-        .admin-main { flex: 1; padding: 2rem 3rem; overflow-y: auto; }
+        .admin-main { flex: 1; padding: 2rem 3rem; overflow-y: auto; min-width: 0; }
         .hamburger-btn { display: none; }
         .sidebar-backdrop { display: none; }
 
@@ -113,11 +124,16 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
         {/* Sidebar */}
         <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
           <div style={{ padding: '0 1.5rem', marginBottom: '2.5rem' }}>
-            <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.25rem', color: '#fff', margin: 0 }}>DCS Stakeholder Feedback Management System</h2>
-            <p style={{ fontSize: '0.75rem', color: '#596A83', marginTop: '0.25rem' }}>Admin Dashboard</p>
+            <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: '0 0 0.3rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              DEPARTMENT OF COMPUTER STUDIES
+            </p>
+            <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.3rem', fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.3 }}>
+              Stakeholder Feedback Management System
+            </h2>
+            <p style={{ fontSize: '0.85rem', color: '#64748B', marginTop: '0.4rem', fontWeight: 600 }}>Admin Dashboard</p>
           </div>
 
-          <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '0 0.75rem' }}>
+          <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '0 0.85rem' }}>
             {availableNavItems.map((item) => {
               const isActive = pathname.startsWith(item.href);
               return (
@@ -128,14 +144,14 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.75rem',
-                    padding: '0.75rem 1rem',
-                    borderRadius: '8px',
+                    gap: '0.85rem',
+                    padding: '0.9rem 1.15rem',
+                    borderRadius: '10px',
                     textDecoration: 'none',
                     color: isActive ? '#fff' : '#94a3b8',
                     background: isActive ? '#0055FF' : 'transparent',
-                    fontWeight: isActive ? 600 : 400,
-                    fontSize: '0.95rem',
+                    fontWeight: isActive ? 700 : 500,
+                    fontSize: '1.15rem',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -146,20 +162,22 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
           </nav>
 
           <div style={{ padding: '1.5rem 1.5rem 0', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-            <p style={{ fontSize: '0.9rem', fontWeight: 500, color: '#f8fafc', marginBottom: '0.25rem' }}>{session.name}</p>
-            <p style={{ fontSize: '0.75rem', color: '#596A83', marginBottom: '1rem' }}>{session.role}</p>
+            <p style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.2rem' }}>{session.name}</p>
+            <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '1.25rem', fontWeight: 600 }}>{session.role}</p>
             <button
               onClick={handleLogout}
               style={{
                 width: '100%',
-                padding: '0.6rem',
-                background: 'rgba(255,255,255,0.05)',
-                color: '#94a3b8',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '6px',
+                padding: '0.75rem',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#f8fafc',
+                border: '1px solid rgba(255,255,255,0.2)',
+                borderRadius: '8px',
                 cursor: 'pointer',
                 fontFamily: 'Inter, sans-serif',
-                fontSize: '0.85rem',
+                fontSize: '1rem',
+                fontWeight: 600,
+                transition: 'background 0.15s ease',
               }}
             >
               Sign Out

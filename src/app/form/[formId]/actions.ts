@@ -48,20 +48,39 @@ export async function submitSurvey(prevState: FormState, formData: FormData): Pr
 
   const data = Object.fromEntries(formData.entries());
 
+  // Generate unique control number server-side (Req #2)
+  const dateStr = now.getFullYear().toString() +
+    String(now.getMonth() + 1).padStart(2, '0') +
+    String(now.getDate()).padStart(2, '0');
+  const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const generatedControlNo = `SFMS-${dateStr}-${randomSuffix}`;
+
+  // Format date of visit automatically in PHT/locale format (Req #3)
+  const autoDateOfVisit = now.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
   try {
     await prisma.response.create({
       data: {
         formId,
         stakeholderCategoryId,
-        controlNo: data.controlNo?.toString() || null,
+        controlNo: generatedControlNo,
+        agency: data.agency?.toString() || data.organization?.toString() || null,
+        organization: data.agency?.toString() || data.organization?.toString() || null,
         serviceAvailed: data.serviceAvailed?.toString() || null,
-        organization: data.organization?.toString() || null,
         name: data.name?.toString() || null,
         email: data.email?.toString() || null,
         contactNumber: data.contactNumber?.toString() || null,
+        purposeOfVisit: data.purposeOfVisit?.toString() || null,
+        attendingStaff: data.attendingStaff?.toString() || null,
+        dateOfVisit: autoDateOfVisit,
         sex: data.sex?.toString() || null,
         age: data.age?.toString() || null,
-        transactionDate: data.date?.toString() || null,
+        transactionDate: autoDateOfVisit,
+        submittedAt: now,
         Answers: { create: answers },
       },
     });
@@ -72,5 +91,5 @@ export async function submitSurvey(prevState: FormState, formData: FormData): Pr
   revalidatePath('/admin/dashboard');
   revalidatePath('/admin/reports');
 
-  return { success: true, error: '', submissionCount: prevState.submissionCount + 1, controlNo: data.controlNo?.toString() };
+  return { success: true, error: '', submissionCount: prevState.submissionCount + 1, controlNo: generatedControlNo };
 }
