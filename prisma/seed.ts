@@ -84,7 +84,7 @@ async function main() {
 
   // Check if form exists
   const formTitle = "STAKEHOLDERS' FEEDBACK FORM (HRDO-QF-07)";
-  let existingForm = await prisma.surveyForm.findFirst({ where: { title: formTitle } });
+  const existingForm = await prisma.surveyForm.findFirst({ where: { title: formTitle } });
   
   if (!existingForm) {
     const form = await prisma.surveyForm.create({

@@ -35,7 +35,6 @@ const initialState: FormState = { success: false, error: '', submissionCount: 0 
 
 export default function FormClient({
   form,
-  formTitle,
   eventName,
   categories,
 }: {
@@ -47,25 +46,20 @@ export default function FormClient({
   const [state, formAction, isPending] = useActionState(submitSurvey, initialState);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [controlNumber, setControlNumber] = useState('');
-  const [currentDate, setCurrentDate] = useState('');
   const [liveTimestamp, setLiveTimestamp] = useState('');
 
   // Initialize client-only states on mount
   useEffect(() => {
+    // Generated once client-side to keep the server render deterministic.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setControlNumber(generateControlNumber());
-    const now = new Date();
-    setCurrentDate(now.toISOString().split('T')[0]);
-    setLiveTimestamp(now.toLocaleString('en-US', {
+
+    const updateLive = () => setLiveTimestamp(new Date().toLocaleString('en-US', {
       dateStyle: 'full',
       timeStyle: 'medium'
     }));
 
-    const timer = setInterval(() => {
-      setLiveTimestamp(new Date().toLocaleString('en-US', {
-        dateStyle: 'full',
-        timeStyle: 'medium'
-      }));
-    }, 1000);
+    const timer = setInterval(updateLive, 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -86,24 +80,29 @@ export default function FormClient({
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
-    padding: '0.9rem 1.1rem',
-    borderRadius: '10px',
-    border: '2px solid #cbd5e1',
-    fontFamily: 'Inter, system-ui, sans-serif',
-    fontSize: '1.1rem',
-    color: '#0F172A',
-    background: '#FFFFFF',
+    padding: '0.65rem 0.85rem',
+    borderRadius: 'var(--radius-xs)',
+    border: 'var(--hairline)',
+    fontFamily: 'var(--font-body)',
+    fontSize: '0.9375rem',
+    color: 'var(--ink)',
+    background: 'var(--gray-50)',
     outline: 'none',
     boxSizing: 'border-box',
-    transition: 'border-color 0.2s',
+    transition: 'border-color var(--motion-1)',
   };
 
   const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: '1.1rem',
-    marginBottom: '0.6rem',
-    color: '#1E293B',
-    fontWeight: 700,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.35rem',
+    fontFamily: 'var(--font-mono)',
+    fontSize: '0.75rem',
+    letterSpacing: '0.05em',
+    textTransform: 'uppercase',
+    marginBottom: '0.5rem',
+    color: 'var(--gray-500)',
+    fontWeight: 500,
   };
 
   const ratingOptions = [
@@ -115,8 +114,8 @@ export default function FormClient({
   ];
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      
+    <div style={{ maxWidth: '900px', margin: '0 auto', fontFamily: 'var(--font-body)' }}>
+
       {/* Interactive System Guide Tutorial Note */}
       <PageGuideNote
         pageTitle="this Feedback Survey"
@@ -128,33 +127,33 @@ export default function FormClient({
         ]}
       />
 
-      {/* Official Header Banner matching HRDO-QF-07 */}
+      {/* Official Muted Header matching HRDO-QF-07 */}
       <div style={{
-        background: '#006633',
-        color: '#FFFFFF',
-        borderRadius: '16px 16px 0 0',
+        background: 'var(--ink)',
+        color: 'var(--bg)',
+        borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0',
         padding: '2rem 1.5rem',
         textAlign: 'center',
         position: 'relative',
-        boxShadow: '0 4px 12px rgba(0, 102, 51, 0.15)'
       }}>
         <div className="hrdo-badge">
           HRDO-QF-07
         </div>
-        <div style={{ fontSize: '1rem', letterSpacing: '0.05em', textTransform: 'uppercase', opacity: 0.95, fontWeight: 600 }}>
+        <div className="microlabel" style={{ color: 'var(--gray-400)', letterSpacing: '0.14em' }}>
           Republic of the Philippines
         </div>
         <h2 style={{
-          fontSize: '1.6rem',
-          fontWeight: 800,
-          margin: '0.3rem 0',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '1.4rem',
+          fontWeight: 600,
+          margin: '0.4rem 0',
           letterSpacing: '0.03em',
           textTransform: 'uppercase',
-          fontFamily: 'Space Grotesk, sans-serif'
+          color: 'var(--bg)',
         }}>
           CAVITE STATE UNIVERSITY
         </h2>
-        <div style={{ fontSize: '1.1rem', fontWeight: 600, opacity: 0.9 }}>
+        <div className="microlabel" style={{ color: 'var(--gray-400)' }}>
           Imus Campus · Imus City, Cavite
         </div>
       </div>
@@ -165,78 +164,59 @@ export default function FormClient({
         {/* Title & Control Bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
           <div>
-            <h1 style={{ fontSize: '1.8rem', color: '#006633', margin: 0, fontWeight: 800, fontFamily: 'Space Grotesk, sans-serif' }}>
-              STAKEHOLDERS' FEEDBACK FORM
+            <h1 style={{ fontFamily: 'var(--font-mono)', fontSize: '1.4rem', color: 'var(--ink)', margin: 0, fontWeight: 600 }}>
+              STAKEHOLDERS&apos; FEEDBACK FORM
             </h1>
-            <p style={{ margin: '0.4rem 0 0 0', color: '#475569', fontSize: '1.05rem', fontWeight: 600 }}>
+            <p style={{ margin: '0.4rem 0 0 0', color: 'var(--gray-500)', fontSize: '0.9375rem', fontWeight: 500 }}>
               Event: {eventName}
             </p>
           </div>
           <div style={{
-            background: '#F1F5F9',
-            border: '2px solid #CBD5E1',
-            borderRadius: '10px',
-            padding: '0.65rem 1rem',
-            textAlign: 'right'
+            background: 'var(--gray-50)',
+            border: 'var(--hairline)',
+            borderRadius: 'var(--radius-sm)',
+            padding: '0.6rem 1rem',
+            textAlign: 'right',
           }}>
-            <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Control No.</span>
-            <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#006633' }}>{controlNumber}</span>
+            <span className="microlabel" style={{ display: 'block' }}>Control No.</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 600, color: 'var(--ink)' }}>{controlNumber}</span>
           </div>
         </div>
 
         {/* Subtitle / Instructions */}
         <div style={{
-          background: '#F0FDF4',
-          borderLeft: '5px solid #006633',
+          background: 'var(--gray-50)',
+          borderLeft: '4px solid var(--ink)',
           padding: '1.1rem 1.25rem',
-          borderRadius: '8px',
+          borderRadius: 'var(--radius-sm)',
           marginBottom: '2rem',
-          fontSize: '1.1rem',
-          color: '#166534',
+          fontSize: '0.9375rem',
+          color: 'var(--gray-600)',
           lineHeight: 1.6,
-          fontWeight: 500
+          fontWeight: 400,
         }}>
-          Please let us know how we can improve our service by giving your honest feedback. We value our stakeholders, hence, your comments and suggestions will be highly appreciated.
+          Please let us know how we can improve our service by giving your honest feedback. We value our
+          stakeholders, hence, your comments and suggestions will be highly appreciated.
         </div>
 
         {/* Form Body */}
-        <form action={formAction} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        <form action={formAction} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <input type="hidden" name="_formId" value={form.id} />
           <input type="hidden" name="_stakeholderCategoryId" value={selectedCategory} />
 
           {/* Section 1: Demographics / Stakeholder Information */}
-          <div style={{
-            background: '#F8FAFC',
-            border: '2px solid #E2E8F0',
-            borderRadius: '14px',
-            padding: '1.75rem'
-          }}>
-            <h3 style={{
-              fontSize: '1.35rem',
-              color: '#0F172A',
-              marginTop: 0,
-              marginBottom: '1.25rem',
-              fontFamily: 'Space Grotesk, sans-serif',
-              borderBottom: '2px solid #CBD5E1',
-              paddingBottom: '0.75rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '0.5rem'
-            }}>
-              <span>1. Respondent & Transaction Details</span>
-              <span style={{ fontSize: '0.9rem', color: '#64748B', fontWeight: 500 }}>
-                {liveTimestamp}
-              </span>
+          <div className="form-section">
+            <h3 className="form-section-title">
+              <span>01 &nbsp; Respondent &amp; Transaction Details</span>
+              <span className="microlabel" style={{ color: 'var(--gray-400)' }}>{liveTimestamp}</span>
             </h3>
 
             {/* Stakeholder Category Selection */}
-            <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ marginBottom: '1.25rem' }}>
               <label style={labelStyle}>
-                Stakeholder / Client Category <span style={{ color: '#DC2626' }}>*</span>
+                Stakeholder / Client Category <span style={{ color: 'var(--danger)' }}>*</span>
               </label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }} className="category-selection-container">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }} className="category-selection-container">
                 {categories.map((cat) => (
                   <label
                     key={cat.id}
@@ -245,16 +225,17 @@ export default function FormClient({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.6rem',
-                      padding: '0.75rem 1.1rem',
-                      border: selectedCategory === cat.id ? '2px solid #006633' : '2px solid #CBD5E1',
-                      borderRadius: '10px',
+                      padding: '0.65rem 1rem',
+                      border: selectedCategory === cat.id ? '1px solid var(--ink)' : 'var(--hairline)',
+                      borderRadius: 'var(--radius-sm)',
                       cursor: 'pointer',
-                      background: selectedCategory === cat.id ? '#DCFCE7' : '#FFFFFF',
-                      fontSize: '1.05rem',
-                      fontWeight: selectedCategory === cat.id ? 700 : 500,
-                      color: selectedCategory === cat.id ? '#006633' : '#1E293B',
-                      transition: 'all 0.15s ease',
-                      minHeight: '48px'
+                      background: selectedCategory === cat.id ? 'var(--ink)' : 'var(--bg)',
+                      fontSize: '0.906rem',
+                      fontWeight: selectedCategory === cat.id ? 600 : 400,
+                      color: selectedCategory === cat.id ? 'var(--bg)' : 'var(--ink)',
+                      transition: 'all var(--motion-1)',
+                      minHeight: '44px',
+                      boxSizing: 'border-box',
                     }}
                   >
                     <input
@@ -263,7 +244,7 @@ export default function FormClient({
                       value={cat.id}
                       checked={selectedCategory === cat.id}
                       onChange={() => setSelectedCategory(cat.id)}
-                      style={{ width: '1.3rem', height: '1.3rem', accentColor: '#006633' }}
+                      style={{ width: '1.1rem', height: '1.1rem', accentColor: 'var(--ink)' }}
                     />
                     {cat.name}
                   </label>
@@ -275,7 +256,7 @@ export default function FormClient({
             <div className="responsive-grid-2">
               <div>
                 <label style={labelStyle}>
-                  Name (Pangalan) <span style={{ color: '#DC2626' }}>*</span>
+                  Name (Pangalan) <span style={{ color: 'var(--danger)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -287,7 +268,7 @@ export default function FormClient({
               </div>
               <div>
                 <label style={labelStyle}>
-                  Agency / Office / Organization <span style={{ color: '#DC2626' }}>*</span>
+                  Agency / Office / Organization <span style={{ color: 'var(--danger)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -303,7 +284,7 @@ export default function FormClient({
             <div className="responsive-grid-2">
               <div>
                 <label style={labelStyle}>
-                  Email Address <span style={{ color: '#DC2626' }}>*</span>
+                  Email Address <span style={{ color: 'var(--danger)' }}>*</span>
                 </label>
                 <input
                   type="email"
@@ -315,18 +296,19 @@ export default function FormClient({
               </div>
               <div>
                 <label style={labelStyle}>
-                  Date of Visit <span style={{ color: '#059669', fontSize: '0.85rem', fontWeight: 600 }}>(Automatically Recorded)</span>
+                  Date of Visit <span style={{ color: 'var(--gray-400)', fontSize: '0.625rem', letterSpacing: '0.08em' }}>(Automatically Recorded)</span>
                 </label>
                 <div style={{
-                  padding: '0.85rem 1rem',
-                  borderRadius: '10px',
-                  border: '2px solid #CBD5E1',
-                  background: '#F1F5F9',
-                  fontSize: '1.05rem',
-                  fontWeight: 700,
-                  color: '#334155'
+                  padding: '0.65rem 1rem',
+                  borderRadius: 'var(--radius-xs)',
+                  border: 'var(--hairline)',
+                  background: 'var(--gray-100)',
+                  fontSize: '0.9375rem',
+                  fontWeight: 600,
+                  color: 'var(--gray-600)',
+                  fontFamily: 'var(--font-mono)',
                 }}>
-                  📅 {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </div>
               </div>
             </div>
@@ -355,48 +337,34 @@ export default function FormClient({
           </div>
 
           {/* Section 2: Areas of Concern Ratings */}
-          <div style={{
-            background: '#FFFFFF',
-            border: '2px solid #E2E8F0',
-            borderRadius: '14px',
-            padding: '1.75rem'
-          }}>
-            <h3 style={{
-              fontSize: '1.35rem',
-              color: '#0F172A',
-              marginTop: 0,
-              marginBottom: '1rem',
-              fontFamily: 'Space Grotesk, sans-serif',
-              borderBottom: '2px solid #CBD5E1',
-              paddingBottom: '0.75rem'
-            }}>
-              2. Areas of Concern Rating
+          <div className="form-section" style={{ background: 'var(--gray-50)' }}>
+            <h3 className="form-section-title">
+              02 &nbsp; Areas of Concern Rating
             </h3>
 
-            <p style={{ fontSize: '1.05rem', color: '#475569', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '0.906rem', color: 'var(--gray-500)', marginBottom: '1.25rem', lineHeight: 1.5 }}>
               Please rate your level of satisfaction for each area of concern below:
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {form.Questions.map((q) => {
                 if (q.questionType !== 'LIKERT') return null;
 
                 return (
-                  <div key={q.id} style={{
-                    background: '#F8FAFC',
-                    border: '2px solid #E2E8F0',
-                    borderRadius: '12px',
-                    padding: '1.25rem'
+                  <div key={q.id} className="card" style={{
+                    background: 'var(--bg)',
+                    padding: '1.25rem',
                   }}>
                     <label style={{
                       display: 'block',
-                      fontSize: '1.2rem',
-                      fontWeight: 800,
-                      color: '#0F172A',
+                      fontFamily: 'var(--font-body)',
+                      fontSize: '1.05rem',
+                      fontWeight: 600,
+                      color: 'var(--ink)',
                       marginBottom: '1rem',
-                      lineHeight: 1.4
+                      lineHeight: 1.4,
                     }}>
-                      {q.questionText} <span style={{ color: '#DC2626' }}>*</span>
+                      {q.questionText} <span style={{ color: 'var(--danger)' }}>*</span>
                     </label>
 
                     {/* Rating Options Grid */}
@@ -409,14 +377,15 @@ export default function FormClient({
                             flexDirection: 'column',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            padding: '0.9rem 0.5rem',
-                            border: '2px solid #CBD5E1',
-                            borderRadius: '10px',
+                            padding: '0.8rem 0.5rem',
+                            border: 'var(--hairline)',
+                            borderRadius: 'var(--radius-sm)',
                             cursor: 'pointer',
-                            background: '#FFFFFF',
+                            background: 'var(--bg)',
                             textAlign: 'center',
-                            minHeight: '64px',
-                            transition: 'all 0.15s ease'
+                            minHeight: '60px',
+                            boxSizing: 'border-box',
+                            transition: 'all var(--motion-1)',
                           }}
                           className="rating-box-label"
                         >
@@ -425,10 +394,10 @@ export default function FormClient({
                             name={`question_${q.id}`}
                             value={opt.val}
                             required
-                            style={{ width: '1.3rem', height: '1.3rem', accentColor: '#006633', marginBottom: '0.4rem' }}
+                            style={{ width: '1.1rem', height: '1.1rem', accentColor: 'var(--ink)', marginBottom: '0.3rem' }}
                           />
-                          <span style={{ fontSize: '1rem', fontWeight: 700, color: '#1E293B' }}>{opt.score}</span>
-                          <span style={{ fontSize: '0.85rem', color: '#64748B', marginTop: '0.2rem', lineHeight: 1.2 }}>{opt.label}</span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 600, color: 'var(--ink)' }}>{opt.score}</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--gray-500)', marginTop: '0.15rem', lineHeight: 1.2 }}>{opt.label}</span>
                         </label>
                       ))}
                     </div>
@@ -439,20 +408,9 @@ export default function FormClient({
           </div>
 
           {/* Section 3: Comments & Suggestions */}
-          <div style={{
-            background: '#F8FAFC',
-            border: '2px solid #E2E8F0',
-            borderRadius: '14px',
-            padding: '1.75rem'
-          }}>
-            <h3 style={{
-              fontSize: '1.35rem',
-              color: '#0F172A',
-              marginTop: 0,
-              marginBottom: '1rem',
-              fontFamily: 'Space Grotesk, sans-serif'
-            }}>
-              3. Comments / Suggestions
+          <div className="form-section">
+            <h3 className="form-section-title">
+              03 &nbsp; Comments / Suggestions
             </h3>
             {form.Questions.filter((q) => q.questionType === 'TEXT').map((q) => (
               <div key={q.id}>
@@ -464,7 +422,7 @@ export default function FormClient({
                   style={{
                     ...inputStyle,
                     resize: 'vertical',
-                    minHeight: '120px'
+                    minHeight: '120px',
                   }}
                 />
               </div>
@@ -475,36 +433,30 @@ export default function FormClient({
           <button
             type="submit"
             disabled={isPending}
+            className="btn btn-primary"
             style={{
-              background: isPending ? '#94A3B8' : '#006633',
-              color: '#FFFFFF',
               padding: '1.25rem',
-              borderRadius: '12px',
-              fontFamily: 'Space Grotesk, sans-serif',
-              fontWeight: 800,
-              fontSize: '1.3rem',
-              border: 'none',
-              cursor: isPending ? 'not-allowed' : 'pointer',
+              fontSize: '0.9375rem',
+              width: '100%',
               marginTop: '0.5rem',
-              boxShadow: '0 6px 20px rgba(0, 102, 51, 0.25)',
-              transition: 'background 0.2s, transform 0.1s'
             }}
           >
-            {isPending ? 'Submitting Feedback...' : 'Submit Stakeholder Feedback'}
+            {isPending ? 'Submitting Feedback…' : 'Submit Stakeholder Feedback →'}
           </button>
         </form>
 
         {/* Footer Code matching photo */}
         <div style={{
-          marginTop: '2.5rem',
+          marginTop: '2rem',
           paddingTop: '1.25rem',
-          borderTop: '2px solid #E2E8F0',
+          borderTop: 'var(--hairline)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          color: '#64748B',
-          fontSize: '0.95rem',
-          fontWeight: 600
+          color: 'var(--gray-500)',
+          fontSize: '0.8125rem',
+          gap: '1rem',
+          flexWrap: 'wrap',
         }}>
           <span>CvSU Imus Campus — Stakeholder Feedback Management System</span>
           <span>V01-2018-06-19</span>
@@ -513,23 +465,49 @@ export default function FormClient({
 
       <style>{`
         .hrdo-badge {
-          background: rgba(255, 255, 255, 0.2);
-          padding: 0.35rem 0.75rem;
-          border-radius: 6px;
-          font-size: 0.85rem;
-          font-weight: 700;
-          letter-spacing: 0.05em;
+          background: var(--bg);
+          color: var(--ink);
+          padding: 0.3rem 0.7rem;
+          border-radius: var(--radius-xs);
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+          font-weight: 600;
+          letter-spacing: 0.08em;
           display: inline-block;
           margin-bottom: 0.75rem;
         }
 
         .main-container-card {
-          background: #FFFFFF;
-          border-radius: 0 0 16px 16px;
+          background: var(--bg);
+          border-radius: 0 0 var(--radius-lg) var(--radius-lg);
           padding: 2rem 1.75rem;
-          border: 2px solid #E2E8F0;
+          border: var(--hairline);
           border-top: none;
-          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+          box-shadow: var(--shadow-card);
+        }
+
+        .form-section {
+          background: var(--gray-50);
+          border: var(--hairline);
+          border-radius: var(--radius-lg);
+          padding: 1.5rem;
+        }
+
+        .form-section-title {
+          font-family: var(--font-mono);
+          font-size: 0.8125rem;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: var(--ink);
+          margin: 0 0 1.25rem;
+          padding-bottom: 0.75rem;
+          border-bottom: var(--hairline);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 0.5rem;
         }
 
         .responsive-grid-2 {
@@ -542,7 +520,7 @@ export default function FormClient({
         .category-selection-container {
           display: grid !important;
           grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
-          gap: 0.75rem !important;
+          gap: 0.6rem !important;
         }
 
         .category-box-label {
@@ -553,7 +531,7 @@ export default function FormClient({
         .rating-options-grid {
           display: grid;
           grid-template-columns: repeat(5, 1fr);
-          gap: 0.75rem;
+          gap: 0.6rem;
         }
 
         .rating-box-label {
@@ -562,8 +540,8 @@ export default function FormClient({
         }
 
         .rating-box-label:hover {
-          border-color: #006633 !important;
-          background: #F0FDF4 !important;
+          border-color: var(--ink) !important;
+          background: var(--gray-50) !important;
         }
 
         @media (min-width: 769px) {
@@ -577,7 +555,10 @@ export default function FormClient({
 
         @media (max-width: 768px) {
           .main-container-card {
-            padding: 1.25rem 1rem !important;
+            padding: 1rem !important;
+          }
+          .form-section {
+            padding: 1.25rem !important;
           }
           .responsive-grid-2 {
             grid-template-columns: 1fr !important;
@@ -591,9 +572,9 @@ export default function FormClient({
           .rating-box-label {
             flex-direction: row !important;
             justify-content: flex-start !important;
-            padding: 0.9rem 1rem !important;
-            gap: 1rem !important;
-            min-height: 54px !important;
+            padding: 0.8rem 1rem !important;
+            gap: 0.75rem !important;
+            min-height: 50px !important;
             text-align: left !important;
           }
           .rating-box-label input[type="radio"] {

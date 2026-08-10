@@ -9,7 +9,6 @@ export default function ReportsClient({
   formOptions,
   canDownloadSummary,
   canDownloadDetailed,
-  isSuperAdmin,
 }: {
   formOptions: FormOption[];
   canDownloadSummary: boolean;
@@ -41,34 +40,21 @@ export default function ReportsClient({
 
   return (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
+
       {/* Form Selector */}
-      <div style={{
-        background: '#EFF6FF',
-        border: '2px solid #93C5FD',
-        borderRadius: '12px',
-        padding: '1.25rem 1.5rem',
-      }}>
-        <label style={{ display: 'block', fontSize: '1.1rem', fontWeight: 700, color: '#1E3A8A', marginBottom: '0.6rem' }}>
-          📋 Select Active Survey Form to Report On:
+      <div className="card" style={{ padding: '1.25rem 1.5rem', background: 'var(--bg)', display: 'grid', gap: '0.6rem' }}>
+        <label className="microlabel" style={{ color: 'var(--gray-500)' }}>
+          Select Active Survey Form to Report On
         </label>
         {formOptions.length === 0 ? (
-          <p style={{ color: '#DC2626', fontWeight: 700 }}>
-            ⚠️ No active forms found. Activate a survey form first before generating reports.
+          <p style={{ color: 'var(--danger)', fontWeight: 600, fontSize: '0.906rem' }}>
+            ⚠ No active forms found. Activate a survey form first before generating reports.
           </p>
         ) : (
           <select
             value={selectedFormId}
             onChange={e => setSelectedFormId(e.target.value)}
-            style={{
-              width: '100%',
-              border: '2px solid #3B82F6',
-              borderRadius: '8px',
-              padding: '0.75rem 1rem',
-              fontSize: '1.05rem',
-              background: '#FFFFFF',
-              color: '#0F172A',
-              fontWeight: 600,
-            }}
+            className="input"
           >
             {formOptions.map(f => (
               <option key={f.id} value={f.id}>{f.label}</option>
@@ -78,48 +64,54 @@ export default function ReportsClient({
       </div>
 
       {/* Report Cards */}
-      <section style={{ display: 'grid', gap: '1.25rem' }}>
+      <section style={{ display: 'grid', gap: '0.75rem' }}>
         {reportTypes.map(report => (
-          <article key={report.id} style={{
-            background: '#FFFFFF',
-            border: '2px solid #E2E8F0',
-            borderRadius: '14px',
-            padding: '1.75rem',
+          <article key={report.id} className="card" style={{
+            padding: '1.5rem',
+            background: 'var(--bg)',
             display: 'flex',
-            gap: '1.5rem',
+            gap: '1.25rem',
             alignItems: 'center',
             flexWrap: 'wrap',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.02)',
           }}>
             <div style={{ flex: '1 1 400px' }}>
-              <h2 style={{ color: '#0F172A', fontSize: '1.35rem', margin: '0 0 0.5rem', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700 }}>
+              <p className="microlabel" style={{ marginBottom: '0.4rem' }}>{report.dbType}</p>
+              <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 600, margin: '0 0 0.5rem' }}>
                 {report.label}
               </h2>
-              <p style={{ color: '#475569', margin: 0, fontSize: '1.05rem', lineHeight: 1.5 }}>
+              <p style={{ color: 'var(--gray-500)', margin: 0, fontSize: '0.9375rem', lineHeight: 1.6 }}>
                 {report.description}
               </p>
               {!report.canDownload && (
-                <p style={{ color: '#D97706', margin: '0.5rem 0 0', fontWeight: 700, fontSize: '0.95rem' }}>
-                  ⚠️ Download Locked. Request approval in the{' '}
-                  <Link href="/admin/report-requests" style={{ textDecoration: 'underline' }}>Report Approvals</Link> section.
+                <p style={{ color: 'var(--warning)', margin: '0.5rem 0 0', fontWeight: 600, fontSize: '0.875rem' }}>
+                  ⚠ Download locked. Request approval in the{' '}
+                  <Link href="/admin/report-requests" style={{ textDecoration: 'underline', textDecorationColor: 'var(--gray-400)' }}>Report Approvals</Link> section.
                 </p>
               )}
             </div>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
               {formats.map(format => {
                 if (report.canDownload && selectedFormId) {
                   return (
                     <a
                       key={format}
                       href={`/api/reports/${report.id}?format=${format}&formId=${selectedFormId}`}
-                      style={buttonStyle}
+                      className="btn btn-primary"
                     >
                       Export {format.toUpperCase()}
                     </a>
                   );
                 } else {
                   return (
-                    <span key={format} style={disabledButtonStyle}>
+                    <span
+                      key={format}
+                      style={{
+                        border: 'var(--hairline)', borderRadius: 'var(--radius-sm)',
+                        padding: '0.65rem 1.15rem', color: 'var(--gray-400)',
+                        fontWeight: 600, fontSize: '0.8125rem', cursor: 'not-allowed',
+                        display: 'inline-block',
+                      }}
+                    >
                       Export {format.toUpperCase()}
                     </span>
                   );
@@ -132,28 +124,3 @@ export default function ReportsClient({
     </div>
   );
 }
-
-const buttonStyle: React.CSSProperties = {
-  border: '2px solid #0055FF',
-  borderRadius: '8px',
-  padding: '0.75rem 1.25rem',
-  background: '#0055FF',
-  color: '#FFFFFF',
-  textDecoration: 'none',
-  fontWeight: 700,
-  fontSize: '1rem',
-  transition: 'all 0.15s ease',
-  display: 'inline-block',
-};
-
-const disabledButtonStyle: React.CSSProperties = {
-  border: '2px solid #CBD5E1',
-  borderRadius: '8px',
-  padding: '0.75rem 1.25rem',
-  background: '#F1F5F9',
-  color: '#94A3B8',
-  fontWeight: 700,
-  fontSize: '1rem',
-  cursor: 'not-allowed',
-  display: 'inline-block',
-};

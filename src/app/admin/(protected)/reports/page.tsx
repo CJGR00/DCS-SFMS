@@ -33,11 +33,11 @@ export default async function ReportsPage() {
   }));
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gap: '1.75rem', fontFamily: 'Inter, sans-serif' }}>
-      <header>
-        <p style={{ color: '#0055FF', fontWeight: 800, margin: 0, letterSpacing: '0.05em', fontSize: '0.95rem' }}>REPORTING & EXPORT</p>
-        <h1 style={{ fontSize: '2.4rem', color: '#0F172A', margin: '0.4rem 0', fontWeight: 800, fontFamily: 'Space Grotesk, sans-serif' }}>Export Feedback Reports</h1>
-        <p style={{ color: '#475569', margin: 0, fontSize: '1.15rem' }}>Download PDF, Excel, or CSV reports for departmental quality assurance, accreditation, and administrative review.</p>
+    <div className="content-wrap" style={{ display: 'grid', gap: '1.75rem' }}>
+      <header className="rise">
+        <span className="num-label">05 — reporting & export</span>
+        <h1 className="page-title" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)' }}>Export Feedback Reports</h1>
+        <p className="page-desc">Download PDF, Excel, or CSV reports for departmental quality assurance, accreditation, and administrative review.</p>
       </header>
 
       <PageGuideNote
@@ -50,12 +50,14 @@ export default async function ReportsPage() {
         ]}
       />
 
-      <ReportsClient
-        formOptions={formOptions}
-        canDownloadSummary={canDownloadSummary}
-        canDownloadDetailed={canDownloadDetailed}
-        isSuperAdmin={isSuperAdmin}
-      />
+      <div className="rise rise-1">
+        <ReportsClient
+          formOptions={formOptions}
+          canDownloadSummary={canDownloadSummary}
+          canDownloadDetailed={canDownloadDetailed}
+          isSuperAdmin={isSuperAdmin}
+        />
+      </div>
     </div>
   );
 }

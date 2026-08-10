@@ -21,14 +21,13 @@ export default async function FormsPage() {
   ]);
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gap: '1.75rem', fontFamily: 'Inter, sans-serif' }}>
-      <header>
-        <p style={{ color: '#0055FF', fontWeight: 800, margin: 0, letterSpacing: '0.05em', fontSize: '0.95rem' }}>FORM MANAGEMENT</p>
-        <h1 style={{ fontSize: '2.4rem', color: '#0F172A', margin: '0.4rem 0', fontWeight: 800, fontFamily: 'Space Grotesk, sans-serif' }}>Create & Manage Feedback Forms</h1>
-        <p style={{ color: '#475569', margin: 0, fontSize: '1.15rem' }}>Set up events, define target stakeholder audiences, and publish tailored questionnaires.</p>
+    <div className="content-wrap" style={{ display: 'grid', gap: '1.75rem' }}>
+      <header className="rise">
+        <span className="num-label">02 — form builder</span>
+        <h1 className="page-title" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)' }}>Create &amp; Manage Feedback Forms</h1>
+        <p className="page-desc">Set up events, define target stakeholder audiences, and publish tailored questionnaires.</p>
       </header>
 
-      {/* Interactive System Guide Tutorial Note */}
       <PageGuideNote
         pageTitle="Form Management"
         overview="Form Management allows Administrators to create custom survey questionnaires linked to specific campus events and stakeholder categories."
@@ -39,9 +38,11 @@ export default async function FormsPage() {
         ]}
       />
 
-      <FormBuilder categories={categories} />
-      <section>
-        <h2 style={{ color: '#0F172A', fontSize: '1.4rem', marginBottom: '1.25rem', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700 }}>Existing Survey Forms</h2>
+      <div className="rise rise-1"><FormBuilder categories={categories} /></div>
+
+      <section className="rise rise-2">
+        <p className="microlabel" style={{ marginBottom: '0.75rem' }}>survey archive</p>
+        <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: '1.05rem', fontWeight: 600, margin: '0 0 1rem' }}>Existing Survey Forms</h2>
         <FormListClient forms={forms} />
       </section>
     </div>

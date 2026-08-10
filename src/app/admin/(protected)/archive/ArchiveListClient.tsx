@@ -51,103 +51,76 @@ export default function ArchiveListClient({
 
   if (forms.length === 0) {
     return (
-      <div style={{
+      <div className="card" style={{
         padding: '3rem',
         textAlign: 'center',
-        background: '#FFFFFF',
-        borderRadius: '12px',
-        border: '2px dashed #CBD5E1',
-        color: '#64748B'
+        border: 'var(--hairline)',
+        borderStyle: 'dashed',
+        color: 'var(--gray-500)',
+        display: 'grid',
+        gap: '0.35rem',
+        justifyItems: 'center',
       }}>
-        <span style={{ fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem' }}>🗑️</span>
-        <strong style={{ fontSize: '1.2rem', color: '#1E293B', display: 'block' }}>Trash / Archive is empty</strong>
-        <p style={{ margin: '0.25rem 0 0', fontSize: '1rem' }}>Archived forms and inactive records will appear here.</p>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1rem' }}>[ empty ]</span>
+        <strong className="microlabel" style={{ color: 'var(--ink)', fontSize: '0.875rem' }}>Trash / Archive is empty</strong>
+        <p style={{ margin: 0, fontSize: '0.875rem' }}>Archived forms and inactive records will appear here.</p>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'grid', gap: '1rem' }}>
+    <div style={{ display: 'grid', gap: '0.6rem' }}>
       {forms.map((form) => {
         const isLoading = loadingId === form.id;
         return (
           <div
             key={form.id}
+            className="card"
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              gap: '1.5rem',
+              gap: '1rem',
               alignItems: 'center',
-              border: '2px solid #CBD5E1',
-              borderRadius: '12px',
-              padding: '1.25rem 1.5rem',
-              background: '#FFFFFF',
+              padding: '1.25rem',
+              background: 'var(--bg)',
               opacity: isLoading ? 0.6 : 1,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-              flexWrap: 'wrap'
+              flexWrap: 'wrap',
             }}
           >
             <div>
-              <strong style={{ color: '#0F172A', fontSize: '1.2rem', fontFamily: 'Space Grotesk, sans-serif' }}>
+              <strong style={{ color: 'var(--ink)', fontSize: '1.05rem', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
                 {form.title}
               </strong>
-              <p style={{ color: '#475569', margin: '0.35rem 0 0.25rem', fontSize: '1.05rem' }}>
-                {form.event.name} · <strong style={{ color: '#0055FF' }}>{form.academicYear || 'AY 2026–2027'} ({form.semester || 'First Semester'})</strong>
+              <p style={{ color: 'var(--gray-500)', margin: '0.35rem 0 0.25rem', fontSize: '0.9375rem' }}>
+                {form.event.name} · <strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{form.academicYear || 'AY 2026–2027'} ({form.semester || 'First Semester'})</strong>
               </p>
-              <p style={{ color: '#64748B', margin: 0, fontSize: '0.95rem' }}>
+              <p className="microlabel" style={{ color: 'var(--gray-500)', margin: 0, lineHeight: 1.7 }}>
                 Created: {new Date(form.createdAt).toLocaleDateString()} by {form.createdBy || 'Admin'}
                 {form.archivedAt && ` · Archived: ${new Date(form.archivedAt).toLocaleDateString()} by ${form.archivedBy || 'System'}`}
               </p>
-              <span style={{
-                display: 'inline-block',
-                marginTop: '0.5rem',
-                padding: '0.2rem 0.6rem',
-                borderRadius: '6px',
-                background: '#FEF2F2',
-                color: '#DC2626',
-                fontWeight: 700,
-                fontSize: '0.85rem'
-              }}>
-                Preserved Responses: {form._count.Responses} records
+              <span className="chip" style={{ marginTop: '0.5rem', borderColor: 'var(--gray-300)' }}>
+                preserved responses: {form._count.Responses}
               </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
               <button
                 onClick={() => handleRestore(form.id, form.title)}
                 disabled={isLoading}
-                style={{
-                  background: '#DCFCE7',
-                  color: '#15803D',
-                  border: '1.5px solid #86EFAC',
-                  borderRadius: '8px',
-                  padding: '0.6rem 1.15rem',
-                  fontWeight: 700,
-                  fontSize: '0.95rem',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap'
-                }}
+                className="btn btn-success"
+                style={{ fontSize: '0.8125rem' }}
               >
-                ♻️ Restore Form
+                Restore Form
               </button>
 
               {userRole === 'SUPER_ADMIN' && (
                 <button
                   onClick={() => handlePermanentDelete(form.id, form.title)}
                   disabled={isLoading}
-                  style={{
-                    background: '#FEF2F2',
-                    color: '#DC2626',
-                    border: '1.5px solid #FCA5A5',
-                    borderRadius: '8px',
-                    padding: '0.6rem 1.15rem',
-                    fontWeight: 700,
-                    fontSize: '0.95rem',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap'
-                  }}
+                  className="btn btn-danger"
+                  style={{ fontSize: '0.8125rem' }}
                 >
-                  ❌ Permanent Delete
+                  Permanent Delete
                 </button>
               )}
             </div>

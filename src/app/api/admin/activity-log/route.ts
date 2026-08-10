@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await requireAuth();
     if (session.role !== 'SUPER_ADMIN') {
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
 }
 
 // DELETE triggers the auto cleanup of logs older than 30 days
-export async function DELETE(request: NextRequest) {
+export async function DELETE() {
   try {
     const session = await requireAuth();
     if (session.role !== 'SUPER_ADMIN') {

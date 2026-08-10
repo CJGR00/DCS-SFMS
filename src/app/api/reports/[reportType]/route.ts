@@ -1,6 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import type { Prisma } from '@prisma/client';
+import type { jsPDF as JsPDF } from 'jspdf';
+
+type FullForm = Prisma.SurveyFormGetPayload<{
+  include: {
+    event: true;
+    Questions: { orderBy: { order: 'asc' } };
+    Responses: {
+      include: { stakeholderCategory: true; Answers: { include: { question: true } } };
+      orderBy: { submittedAt: 'desc' };
+    };
+  };
+}>;
+
+type AutoTableDoc = JsPDF & { lastAutoTable: { finalY: number } };
+
+const tableEndY = (doc: JsPDF) => (doc as AutoTableDoc).lastAutoTable.finalY;
 
 const allowedFormats = new Set(['pdf', 'xlsx', 'csv']);
 
@@ -74,13 +91,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ rep
 }
 
 // ─── SUMMARY PDF ────────────────────────────────────────────────────────────
-async function createSummaryPdf(form: any, filename: string) {
+async function createSummaryPdf(form: FullForm, filename: string) {
   const { jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const responses = form.Responses;
-  const likertQuestions = form.Questions.filter((q: any) => q.questionType === 'LIKERT' || q.questionType === 'RATING');
+  const likertQuestions = form.Questions.filter((q) => q.questionType === 'LIKERT' || q.questionType === 'RATING');
   const total = responses.length;
 
   // Score breakdown per Likert question (1–5 scale)
@@ -150,7 +167,7 @@ async function createSummaryPdf(form: any, filename: string) {
   doc.text('Area of Concern — Satisfaction Rating Summary', 14, currentY);
   currentY += 4;
 
-  const tableBody = likertQuestions.map((q: any, idx: number) => {
+  const tableBody = likertQuestions.map((q, idx: number) => {
     const s = scoreMap[q.id];
     const avgScore = s.total > 0 ? (( s[5] * 5 + s[4] * 4 + s[3] * 3 + s[2] * 2 + s[1] * 1) / s.total).toFixed(2) : '—';
     return [
@@ -166,11 +183,11 @@ async function createSummaryPdf(form: any, filename: string) {
   });
 
   // Add totals row
-  const totals5 = likertQuestions.reduce((acc: number, q: any) => acc + scoreMap[q.id][5], 0);
-  const totals4 = likertQuestions.reduce((acc: number, q: any) => acc + scoreMap[q.id][4], 0);
-  const totals3 = likertQuestions.reduce((acc: number, q: any) => acc + scoreMap[q.id][3], 0);
-  const totals2 = likertQuestions.reduce((acc: number, q: any) => acc + scoreMap[q.id][2], 0);
-  const totals1 = likertQuestions.reduce((acc: number, q: any) => acc + scoreMap[q.id][1], 0);
+  const totals5 = likertQuestions.reduce((acc: number, q) => acc + scoreMap[q.id][5], 0);
+  const totals4 = likertQuestions.reduce((acc: number, q) => acc + scoreMap[q.id][4], 0);
+  const totals3 = likertQuestions.reduce((acc: number, q) => acc + scoreMap[q.id][3], 0);
+  const totals2 = likertQuestions.reduce((acc: number, q) => acc + scoreMap[q.id][2], 0);
+  const totals1 = likertQuestions.reduce((acc: number, q) => acc + scoreMap[q.id][1], 0);
 
   autoTable(doc, {
     startY: currentY,
@@ -212,7 +229,7 @@ async function createSummaryPdf(form: any, filename: string) {
     },
   });
 
-  currentY = (doc as any).lastAutoTable.finalY + 8;
+  currentY = tableEndY(doc) + 8;
 
   // ─── DEMOGRAPHICS ──────────────────────────────────────────────────────────
   // Sex distribution
@@ -258,14 +275,13 @@ async function createSummaryPdf(form: any, filename: string) {
     columnStyles: { 0: { cellWidth: 100 }, 1: { halign: 'center' }, 2: { halign: 'center' } },
   });
 
-  currentY = (doc as any).lastAutoTable.finalY + 12;
+  currentY = tableEndY(doc) + 12;
 
   // ─── COMMENTS / TEXT ANSWERS ───────────────────────────────────────────────
-  const textQuestions = form.Questions.filter((q: any) => q.questionType === 'TEXT');
   const commentRows: string[][] = [];
   for (const resp of responses) {
     for (const ans of resp.Answers) {
-      const q = form.Questions.find((fq: any) => fq.id === ans.questionId);
+      const q = form.Questions.find((fq) => fq.id === ans.questionId);
       if (q?.questionType === 'TEXT' && ans.answerValue.trim()) {
         commentRows.push([
           resp.controlNo || '—',
@@ -292,11 +308,10 @@ async function createSummaryPdf(form: any, filename: string) {
       styles: { fontSize: 7.5, cellPadding: 2, textColor: [0, 0, 0], lineColor: [0, 0, 0], lineWidth: 0.2 },
       columnStyles: { 0: { cellWidth: 25 }, 1: { cellWidth: 60 }, 2: { cellWidth: 97 } },
     });
-    currentY = (doc as any).lastAutoTable.finalY + 12;
+    currentY = tableEndY(doc) + 12;
   }
 
   // ─── SIGNATURE BLOCK ───────────────────────────────────────────────────────
-  const pageCount = (doc as any).internal.getNumberOfPages();
   if (currentY > 240) { doc.addPage(); currentY = 15; }
 
   doc.setFont('helvetica', 'normal');
@@ -325,13 +340,13 @@ async function createSummaryPdf(form: any, filename: string) {
 }
 
 // ─── DETAILED PDF (matching the Stakeholders' Feedback Form photo) ──────────
-async function createDetailedPdf(form: any, filename: string) {
+async function createDetailedPdf(form: FullForm, filename: string) {
   const { jsPDF } = await import('jspdf');
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const responses = form.Responses;
-  const likertQuestions = form.Questions.filter((q: any) => q.questionType === 'LIKERT' || q.questionType === 'RATING');
-  const textQuestions = form.Questions.filter((q: any) => q.questionType === 'TEXT');
+  const likertQuestions = form.Questions.filter((q) => q.questionType === 'LIKERT' || q.questionType === 'RATING');
+  const textQuestions = form.Questions.filter((q) => q.questionType === 'TEXT');
 
   const RATINGS = [
     { label: 'Highly Satisfied', value: '5' },
@@ -341,7 +356,7 @@ async function createDetailedPdf(form: any, filename: string) {
     { label: 'Not Satisfied', value: '1' },
   ];
 
-  responses.forEach((resp: any, pageIdx: number) => {
+  responses.forEach((resp, pageIdx: number) => {
     if (pageIdx > 0) doc.addPage();
 
     // Build answer map
@@ -447,7 +462,7 @@ async function createDetailedPdf(form: any, filename: string) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
 
-    likertQuestions.forEach((q: any, qi: number) => {
+    likertQuestions.forEach((q, qi: number) => {
       const label = `${String.fromCharCode(65 + qi)}. ${q.questionText}`;
       const lines = doc.splitTextToSize(label, areaColW - 6);
       const rowH = Math.max(lines.length * 4.5, 8);
@@ -530,8 +545,8 @@ async function createDetailedPdf(form: any, filename: string) {
 }
 
 // ─── EXPORT ROW BUILDERS ─────────────────────────────────────────────────────
-function buildSummaryExportRows(form: any) {
-  const likertQuestions = form.Questions.filter((q: any) => q.questionType === 'LIKERT' || q.questionType === 'RATING');
+function buildSummaryExportRows(form: FullForm) {
+  const likertQuestions = form.Questions.filter((q) => q.questionType === 'LIKERT' || q.questionType === 'RATING');
   const rows: Record<string, unknown>[] = [];
 
   for (const q of likertQuestions) {
@@ -569,7 +584,7 @@ function buildSummaryExportRows(form: any) {
   return rows;
 }
 
-function buildDetailedExportRows(form: any) {
+function buildDetailedExportRows(form: FullForm) {
   const rows: Record<string, unknown>[] = [];
   for (const resp of form.Responses) {
     const baseRow = {

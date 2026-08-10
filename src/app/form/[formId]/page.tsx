@@ -39,16 +39,15 @@ export default async function FormPage({ params }: { params: Promise<{ formId: s
       </main>
 
       <style>{`
-        * {
-          box-sizing: border-box;
-        }
         .form-page-wrapper {
           min-height: 100vh;
           padding: 2.5rem 1.5rem;
-          background-color: #f8fafc;
+          background: var(--bg);
           display: flex;
           flex-direction: column;
           align-items: center;
+          position: relative;
+          z-index: 1;
         }
         .form-page-main {
           width: 100%;

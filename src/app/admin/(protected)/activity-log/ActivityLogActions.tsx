@@ -8,10 +8,10 @@ export default function ActivityLogActions() {
   const router = useRouter();
 
   const handleCleanup = async () => {
-    if (!confirm('⚠️ WARNING: This will permanently delete all audit logs older than 30 days. Please ensure you have downloaded the PDF archive first. Proceed?')) {
+    if (!confirm('⚠ WARNING: This will permanently delete all audit logs older than 30 days. Please ensure you have downloaded the PDF archive first. Proceed?')) {
       return;
     }
-    
+
     setCleaning(true);
     try {
       const res = await fetch('/api/admin/activity-log', {
@@ -29,61 +29,34 @@ export default function ActivityLogActions() {
   };
 
   return (
-    <div style={{
-      background: '#F8FAFC',
-      border: '2px solid #E2E8F0',
-      borderRadius: '12px',
-      padding: '1.25rem 1.5rem',
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      flexWrap: 'wrap',
-      gap: '1rem',
-      boxShadow: '0 2px 6px rgba(0,0,0,0.01)'
+    <div className="card" style={{
+      padding: '1.25rem 1.5rem', background: 'var(--bg)',
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+      flexWrap: 'wrap', gap: '1rem',
     }}>
       <div>
-        <strong style={{ fontSize: '1.15rem', color: '#0F172A', fontFamily: 'Space Grotesk, sans-serif' }}>
-          📦 Archive & Maintenance Tools
+        <p className="microlabel" style={{ marginBottom: '0.35rem' }}>archive & maintenance</p>
+        <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9375rem', fontWeight: 600, display: 'block' }}>
+          Archive &amp; Maintenance Tools
         </strong>
-        <p style={{ margin: '0.2rem 0 0', color: '#475569', fontSize: '0.95rem' }}>
+        <p style={{ margin: '0.25rem 0 0', color: 'var(--gray-500)', fontSize: '0.875rem' }}>
           Back up all logged system telemetry to a secure PDF report and purge logs older than 30 days.
         </p>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
         <a
           href="/api/admin/activity-log"
-          style={{
-            background: '#0055FF',
-            color: '#FFFFFF',
-            border: 'none',
-            borderRadius: '8px',
-            padding: '0.65rem 1.25rem',
-            fontWeight: 700,
-            fontSize: '0.95rem',
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            cursor: 'pointer'
-          }}
+          className="btn btn-primary"
         >
-          📥 Download PDF Archive
+          Download PDF Archive
         </a>
         <button
           onClick={handleCleanup}
           disabled={cleaning}
-          style={{
-            background: '#FEF2F2',
-            color: '#DC2626',
-            border: '1.5px solid #FCA5A5',
-            borderRadius: '8px',
-            padding: '0.65rem 1.25rem',
-            fontWeight: 700,
-            fontSize: '0.95rem',
-            cursor: 'pointer'
-          }}
+          className="btn btn-danger"
         >
-          {cleaning ? 'Purging Old Logs...' : '🧹 Purge Logs (>30 days)'}
+          {cleaning ? 'Purging Old Logs…' : 'Purge Logs (>30 days)'}
         </button>
       </div>
     </div>

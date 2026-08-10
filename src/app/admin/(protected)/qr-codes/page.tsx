@@ -25,14 +25,13 @@ export default async function QRCodesPage() {
   const baseUrl = await getAppUrl();
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gap: '1.75rem', fontFamily: 'Inter, sans-serif' }}>
-      <header>
-        <p style={{ color: '#0055FF', fontWeight: 800, margin: 0, letterSpacing: '0.05em', fontSize: '0.95rem' }}>QR ACCESS & GENERATION</p>
-        <h1 style={{ fontSize: '2.4rem', color: '#0F172A', margin: '0.4rem 0', fontWeight: 800, fontFamily: 'Space Grotesk, sans-serif' }}>Generate Event QR Codes</h1>
-        <p style={{ color: '#475569', margin: 0, fontSize: '1.15rem' }}>Each scan is tracked in real-time and routes respondents directly to the event&apos;s active survey form.</p>
+    <div className="content-wrap" style={{ display: 'grid', gap: '1.75rem' }}>
+      <header className="rise">
+        <span className="num-label">03 — qr access</span>
+        <h1 className="page-title" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)' }}>Generate Event QR Codes</h1>
+        <p className="page-desc">Each scan is tracked in real-time and routes respondents directly to the event&apos;s active survey form.</p>
       </header>
 
-      {/* Interactive System Guide Tutorial Note */}
       <PageGuideNote
         pageTitle="QR Access"
         overview="QR Access allows Administrators to generate downloadable QR code images for active campus events and configure public server/ngrok URLs for seamless mobile phone scanning."
@@ -43,18 +42,21 @@ export default async function QRCodesPage() {
         ]}
       />
 
-      <QRCodeManager
-        currentAppUrl={baseUrl}
-        events={events.map((event) => ({
-          id: event.id,
-          name: event.name,
-          department: event.department,
-          activeFormTitle: event.Forms[0]?.title ?? null,
-        }))}
-      />
+      <div className="rise rise-1">
+        <QRCodeManager
+          currentAppUrl={baseUrl}
+          events={events.map((event) => ({
+            id: event.id,
+            name: event.name,
+            department: event.department,
+            activeFormTitle: event.Forms[0]?.title ?? null,
+          }))}
+        />
+      </div>
 
-      <section>
-        <h2 style={{ color: '#0F172A', fontSize: '1.4rem', marginBottom: '1.25rem', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700 }}>Generated QR Codes</h2>
+      <section className="rise rise-2">
+        <p className="microlabel" style={{ marginBottom: '0.75rem' }}>generated codes</p>
+        <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: '1.05rem', fontWeight: 600, margin: '0 0 1rem' }}>Generated QR Codes</h2>
         <QRCodeList qrCodes={qrCodes} baseUrl={baseUrl} />
       </section>
     </div>

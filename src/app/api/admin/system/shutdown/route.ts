@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { exec } from 'child_process';
@@ -8,7 +8,7 @@ import path from 'path';
 const APP_DIR = path.join(process.cwd());
 const PID_FILE = path.join(APP_DIR, '.sfms_pid');
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const session = await requireAuth();
     if (session.role !== 'SUPER_ADMIN') {

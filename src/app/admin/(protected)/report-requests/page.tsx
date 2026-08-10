@@ -35,13 +35,11 @@ export default async function ReportRequestsPage() {
   }));
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gap: '1.75rem', fontFamily: 'Inter, sans-serif' }}>
-      <header>
-        <p style={{ color: '#0055FF', fontWeight: 800, margin: 0, letterSpacing: '0.05em', fontSize: '0.95rem' }}>COMPLIANCE & AUDIT REPORTING</p>
-        <h1 style={{ fontSize: '2.4rem', color: '#0F172A', margin: '0.4rem 0', fontWeight: 800, fontFamily: 'Space Grotesk, sans-serif' }}>
-          Report Generation Approvals
-        </h1>
-        <p style={{ color: '#475569', margin: 0, fontSize: '1.15rem' }}>
+    <div className="content-wrap" style={{ display: 'grid', gap: '1.75rem' }}>
+      <header className="rise">
+        <span className="num-label">06 — compliance & audit</span>
+        <h1 className="page-title" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)' }}>Report Generation Approvals</h1>
+        <p className="page-desc">
           {session.role === 'SUPER_ADMIN'
             ? 'Review and approve or decline report requests submitted by Admins.'
             : 'Submit report requests and track their approval status.'}
@@ -69,11 +67,13 @@ export default async function ReportRequestsPage() {
         }
       />
 
-      <ReportRequestsClient
-        requests={serializedRequests}
-        currentUserId={session.userId}
-        userRole={session.role}
-      />
+      <div className="rise rise-1">
+        <ReportRequestsClient
+          requests={serializedRequests}
+          currentUserId={session.userId}
+          userRole={session.role}
+        />
+      </div>
     </div>
   );
 }

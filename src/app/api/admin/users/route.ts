@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth';
 import { hashPassword } from '@/lib/security';
+import type { Prisma } from '@prisma/client';
 
 export async function POST(request: NextRequest) {
   try {
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Email address already in use by another account.' }, { status: 400 });
       }
 
-      const updateData: any = {
+      const updateData: Prisma.UserUpdateInput = {
         name,
         email,
         role
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
         updateData.password = hashPassword(password);
       }
 
-      const updatedUser = await prisma.user.update({
+      await prisma.user.update({
         where: { id: userId },
         data: updateData
       });

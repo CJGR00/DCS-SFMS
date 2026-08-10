@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import ThemeToggle from '@/components/ThemeToggle';
 
 interface SessionPayload {
   userId: string;
@@ -12,16 +13,16 @@ interface SessionPayload {
 }
 
 const navItems = [
-  { href: '/admin/dashboard', label: 'Dashboard', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
-  { href: '/admin/forms', label: 'Form Builder', roles: ['SUPER_ADMIN', 'ADMIN'] },
-  { href: '/admin/qr-codes', label: 'QR Access', roles: ['SUPER_ADMIN', 'ADMIN'] },
-  { href: '/admin/archive', label: 'Trash / Archive', roles: ['SUPER_ADMIN', 'ADMIN'] },
-  { href: '/admin/reports', label: 'Reports', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
-  { href: '/admin/report-requests', label: 'Report Approvals', roles: ['SUPER_ADMIN', 'ADMIN'] },
-  { href: '/admin/users', label: 'User Management', roles: ['SUPER_ADMIN'] },
-  { href: '/admin/system-control', label: '⚙️ System Control', roles: ['SUPER_ADMIN'] },
-  { href: '/admin/activity-log', label: 'Activity Log', roles: ['SUPER_ADMIN'] },
-  { href: '/admin/credits', label: 'Credits', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
+  { href: '/admin/dashboard', label: 'dashboard', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
+  { href: '/admin/forms', label: 'form builder', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/qr-codes', label: 'qr access', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/archive', label: 'trash / archive', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/reports', label: 'reports', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
+  { href: '/admin/report-requests', label: 'report approvals', roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { href: '/admin/users', label: 'user management', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/system-control', label: 'system control', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/activity-log', label: 'activity log', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/credits', label: 'credits', roles: ['SUPER_ADMIN', 'ADMIN', 'DEPT_HEAD', 'QA_OFFICER'] },
 ];
 
 export default function AdminLayoutClient({ session, children }: { session: SessionPayload; children: React.ReactNode }) {
@@ -38,44 +39,59 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
   return (
     <>
       <style>{`
-        .admin-layout { display: flex; min-height: 100vh; background: #f8fafc; }
+        .admin-layout { display: flex; min-height: 100vh; background: var(--bg); }
         .admin-sidebar {
-          width: 320px;
-          background: #0B1120;
-          color: #f8fafc;
+          width: 14rem;
+          flex-shrink: 0;
+          border-right: var(--hairline);
+          background: var(--bg);
           display: flex;
           flex-direction: column;
-          padding: 2rem 0;
-          flex-shrink: 0;
           position: sticky;
           top: 0;
           height: 100vh;
           overflow-y: auto;
           z-index: 50;
-          transition: transform 0.3s ease;
+          transition: transform var(--motion-2);
         }
-        .admin-main { flex: 1; padding: 2rem 3rem; overflow-y: auto; min-width: 0; }
+        .admin-main {
+          flex: 1;
+          min-width: 0;
+          padding: 3.5rem 1.5rem;
+          position: relative;
+          z-index: 1;
+        }
+        .top-bar { display: none; }
         .hamburger-btn { display: none; }
         .sidebar-backdrop { display: none; }
 
-        @media (max-width: 768px) {
-          .hamburger-btn {
+        @media (max-width: 1023px) {
+          .top-bar {
             display: flex;
             align-items: center;
-            justify-content: center;
-            position: fixed;
-            top: 1rem;
-            left: 1rem;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
             z-index: 1001;
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
-            background: #fff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 0.8rem 1rem;
+            background: color-mix(in srgb, var(--bg) 90%, transparent);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: var(--hairline);
+          }
+          .hamburger-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border: var(--hairline);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--ink);
             cursor: pointer;
-            font-size: 1.4rem;
-            color: #0B1120;
+            font-size: 1.2rem;
           }
           .admin-sidebar {
             position: fixed;
@@ -83,111 +99,108 @@ export default function AdminLayoutClient({ session, children }: { session: Sess
             left: 0;
             bottom: 0;
             z-index: 1000;
+            height: 100vh;
             transform: translateX(-100%);
+            box-shadow: var(--shadow-modal);
           }
-          .admin-sidebar.open {
-            transform: translateX(0);
-          }
+          .admin-sidebar.open { transform: translateX(0); }
           .sidebar-backdrop {
-            display: none;
+            display: block;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.4);
+            background: rgba(0, 0, 0, 0.4);
             z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--motion-1);
           }
-          .sidebar-backdrop.open {
-            display: block;
-          }
-          .admin-main {
-            padding: 1rem;
-            padding-top: 4.5rem;
-          }
+          .sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+          .admin-main { padding: 2rem 1rem; }
         }
       `}</style>
 
       <div className="admin-layout">
-        {/* Hamburger button - mobile only */}
-        <button
-          className="hamburger-btn"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          aria-label="Toggle menu"
-        >
-          {sidebarOpen ? '✕' : '☰'}
-        </button>
+        {/* Mobile top bar */}
+        <div className="top-bar">
+          <button className="hamburger-btn" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle menu">
+            {sidebarOpen ? '✕' : '☰'}
+          </button>
+          <div style={{ textAlign: 'right' }}>
+            <span className="microlabel" style={{ display: 'block', lineHeight: 1.2 }}>DCS · SFMS</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8125rem', color: 'var(--ink)' }}>admin</span>
+          </div>
+        </div>
 
-        {/* Backdrop - mobile only */}
-        <div
-          className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`}
-          onClick={() => setSidebarOpen(false)}
-        />
+        <div className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`} onClick={() => setSidebarOpen(false)} />
 
-        {/* Sidebar */}
         <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
-          <div style={{ padding: '0 1.5rem', marginBottom: '2.5rem' }}>
-            <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: '0 0 0.3rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              DEPARTMENT OF COMPUTER STUDIES
-            </p>
-            <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.3rem', fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.3 }}>
-              Stakeholder Feedback Management System
+          <div style={{ padding: '1.5rem 1.25rem', borderBottom: 'var(--hairline)' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+              <span className="chip-inverted">CvSU — Imus</span>
+              <ThemeToggle />
+            </div>
+            <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: '1.05rem', fontWeight: 600, letterSpacing: '-0.01em', margin: 0, lineHeight: 1.3 }}>
+              Stakeholder Feedback
+              <br />
+              Management System
             </h2>
-            <p style={{ fontSize: '0.85rem', color: '#64748B', marginTop: '0.4rem', fontWeight: 600 }}>Admin Dashboard</p>
+            <p className="microlabel" style={{ marginTop: '0.5rem' }}>Department of Computer Studies</p>
           </div>
 
-          <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '0 0.85rem' }}>
-            {availableNavItems.map((item) => {
+          <nav style={{ flex: 1, padding: '1rem 0.75rem', display: 'flex', flexDirection: 'column' }}>
+            {availableNavItems.map((item, idx) => {
               const isActive = pathname.startsWith(item.href);
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setSidebarOpen(false)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.85rem',
-                    padding: '0.9rem 1.15rem',
-                    borderRadius: '10px',
-                    textDecoration: 'none',
-                    color: isActive ? '#fff' : '#94a3b8',
-                    background: isActive ? '#0055FF' : 'transparent',
-                    fontWeight: isActive ? 700 : 500,
-                    fontSize: '1.15rem',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {item.label}
-                </Link>
+                <div key={item.href} style={{ borderTop: idx === 0 ? 'none' : 'var(--hairline)', padding: '0.15rem 0' }}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.6rem',
+                      padding: '0.6rem 0.7rem',
+                      textDecoration: 'none',
+                      color: isActive ? 'var(--ink)' : 'var(--gray-500)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.8125rem',
+                      letterSpacing: '0.02em',
+                      fontWeight: isActive ? 600 : 400,
+                      transition: 'color var(--motion-1)',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) e.currentTarget.style.color = 'var(--ink)';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) e.currentTarget.style.color = 'var(--gray-500)';
+                    }}
+                  >
+                    <span style={{ opacity: isActive ? 1 : 0, transition: 'opacity var(--motion-1)', fontWeight: 600 }}>
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{isActive ? '→' : <span style={{ opacity: 0 }}>→</span>}</span>
+                    <span style={{ letterSpacing: '0.04em' }}>{item.label}</span>
+                  </Link>
+                </div>
               );
             })}
           </nav>
 
-          <div style={{ padding: '1.5rem 1.5rem 0', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-            <p style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.2rem' }}>{session.name}</p>
-            <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '1.25rem', fontWeight: 600 }}>{session.role}</p>
+          <div style={{ padding: '1rem 1.25rem', borderTop: 'var(--hairline)' }}>
+            <p className="microlabel" style={{ marginBottom: '0.35rem' }}>Signed in as</p>
+            <p style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--ink)', marginBottom: '0.1rem' }}>{session.name}</p>
+            <p className="microlabel" style={{ marginBottom: '0.9rem' }}>{session.role}</p>
             <button
               onClick={handleLogout}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                background: 'rgba(255,255,255,0.08)',
-                color: '#f8fafc',
-                border: '1px solid rgba(255,255,255,0.2)',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontFamily: 'Inter, sans-serif',
-                fontSize: '1rem',
-                fontWeight: 600,
-                transition: 'background 0.15s ease',
-              }}
+              className="btn btn-ghost"
+              style={{ width: '100%', fontSize: '0.75rem' }}
             >
-              Sign Out
+              ← sign out
             </button>
           </div>
         </aside>
 
-        <main className="admin-main">
-          {children}
-        </main>
+        <main className="admin-main">{children}</main>
       </div>
     </>
   );

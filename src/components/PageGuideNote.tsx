@@ -17,56 +17,35 @@ export default function PageGuideNote({ pageTitle, overview, steps }: PageGuideN
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div style={{
-      background: '#F8FAFC',
-      border: '2px solid #CBD5E1',
-      borderRadius: '12px',
-      marginBottom: '1.5rem',
-      overflow: 'hidden',
-      transition: 'all 0.2s ease',
-      boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
-    }}>
+    <div className="card" style={{ padding: 0, marginBottom: '1.5rem', overflow: 'hidden', background: 'var(--bg)' }}>
       {/* Clickable Header Bar */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         style={{
           width: '100%',
-          padding: '0.85rem 1.25rem',
-          background: isOpen ? '#EFF6FF' : '#F8FAFC',
+          padding: '0.9rem 1.25rem',
+          background: 'transparent',
           border: 'none',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           cursor: 'pointer',
-          fontFamily: 'Space Grotesk, sans-serif',
           textAlign: 'left',
           gap: '1rem',
-          transition: 'background 0.15s ease'
+          color: 'var(--ink)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span style={{ fontSize: '1.2rem' }}>💡</span>
-          <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1E293B' }}>
-            System Guide: <span style={{ color: '#0055FF' }}>How {pageTitle} Works</span>
-          </span>
-          <span style={{
-            fontSize: '0.8rem',
-            background: isOpen ? '#DBEAFE' : '#E2E8F0',
-            color: isOpen ? '#1D4ED8' : '#475569',
-            padding: '0.2rem 0.6rem',
-            borderRadius: '12px',
-            fontWeight: 600
-          }}>
-            {isOpen ? 'Click to minimize' : 'Click to read guide'}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
+          <span className="chip" style={{ padding: '0.2rem 0.7rem' }}>guide</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8125rem', fontWeight: 600, letterSpacing: '0.02em' }}>
+            How {pageTitle} works
           </span>
         </div>
         <span style={{
-          fontSize: '1.2rem',
-          color: '#64748B',
-          fontWeight: 700,
+          fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--gray-500)',
           transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-          transition: 'transform 0.2s ease'
+          transition: 'transform var(--motion-1)',
         }}>
           ▼
         </span>
@@ -74,24 +53,24 @@ export default function PageGuideNote({ pageTitle, overview, steps }: PageGuideN
 
       {/* Expanded Content Body */}
       {isOpen && (
-        <div style={{ padding: '1.25rem 1.5rem', borderTop: '1px solid #E2E8F0', background: '#FFFFFF' }}>
-          <p style={{ margin: '0 0 1rem 0', color: '#334155', fontSize: '1rem', lineHeight: 1.6 }}>
+        <div style={{ borderTop: 'var(--hairline)', background: 'var(--gray-50)', padding: '1.25rem 1.25rem' }}>
+          <p style={{ margin: '0 0 1.25rem', color: 'var(--gray-600)', fontSize: '0.9375rem', lineHeight: 1.7 }}>
             {overview}
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem' }}>
             {steps.map((step, idx) => (
               <div key={idx} style={{
-                background: '#F1F5F9',
-                border: '1px solid #E2E8F0',
-                borderRadius: '8px',
-                padding: '0.85rem 1rem'
+                background: 'var(--bg)',
+                border: 'var(--hairline)',
+                borderRadius: 'var(--radius-sm)',
+                padding: '0.9rem 1rem',
               }}>
-                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0055FF', marginBottom: '0.25rem' }}>
-                  Step {idx + 1}: {step.title}
-                </div>
-                <div style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.5 }}>
+                <p className="microlabel" style={{ margin: '0 0 0.35rem', color: 'var(--gray-500)' }}>
+                  {String(idx + 1).padStart(2, '0')} — {step.title}
+                </p>
+                <p style={{ fontSize: '0.875rem', color: 'var(--gray-600)', lineHeight: 1.5, margin: 0 }}>
                   {step.description}
-                </div>
+                </p>
               </div>
             ))}
           </div>

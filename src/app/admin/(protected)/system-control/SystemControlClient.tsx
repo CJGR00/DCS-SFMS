@@ -7,18 +7,18 @@ export default function SystemControlClient() {
   const [msg, setMsg] = useState('');
 
   const handleShutdown = async () => {
-    if (!confirm('⚠️ WARNING: This will immediately SHUT DOWN the survey backend server. The site will become offline and unreachable. You will have to run the Desktop "Start_DCS_SFMS" script to turn it back on. Proceed?')) {
+    if (!confirm('⚠ WARNING: This will immediately SHUT DOWN the survey backend server. The site will become offline and unreachable. You will have to run the Desktop "Start_DCS_SFMS" script to turn it back on. Proceed?')) {
       return;
     }
     setLoading(true);
-    setMsg('Sending shutdown command to PM2 process controller...');
+    setMsg('Sending shutdown command to PM2 process controller…');
     try {
       const res = await fetch('/api/admin/system/shutdown', {
         method: 'POST'
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Shutdown call failed');
-      setMsg('Shutdown sequence initiated successfully. The application server is closing down...');
+      setMsg('Shutdown sequence initiated successfully. The application server is closing down…');
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'Error executing shutdown sequence.');
       setLoading(false);
@@ -26,20 +26,16 @@ export default function SystemControlClient() {
   };
 
   return (
-    <div style={{
-      background: '#FFFFFF',
-      border: '2px solid #E2E8F0',
-      borderRadius: '14px',
-      padding: '2rem',
-      boxShadow: '0 4px 12px rgba(0,0,0,0.02)',
-      display: 'grid',
-      gap: '1.5rem'
+    <div className="card" style={{
+      padding: '2rem', background: 'var(--bg)',
+      display: 'grid', gap: '1.5rem',
     }}>
       <div>
-        <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#0F172A', fontFamily: 'Space Grotesk, sans-serif' }}>
-          🔌 Remote Application Shutdown
+        <p className="microlabel" style={{ marginBottom: '0.35rem', color: 'var(--danger)' }}>shutdown</p>
+        <h3 style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: '1rem', fontWeight: 600 }}>
+          Remote Application Shutdown
         </h3>
-        <p style={{ margin: '0.4rem 0 0', color: '#475569', fontSize: '1.05rem', lineHeight: 1.5 }}>
+        <p style={{ margin: '0.5rem 0 0', color: 'var(--gray-500)', fontSize: '0.9375rem', lineHeight: 1.6 }}>
           Clicking the shutdown button will gracefully stop the running Next.js application service in the background. The survey and administrator panels will be completely offline until restarted.
         </p>
       </div>
@@ -48,29 +44,21 @@ export default function SystemControlClient() {
         <button
           onClick={handleShutdown}
           disabled={loading}
+          className="btn"
           style={{
-            background: '#DC2626',
-            color: '#FFFFFF',
-            border: 'none',
-            borderRadius: '8px',
+            background: 'var(--danger)',
+            color: '#fff',
             padding: '0.85rem 1.5rem',
-            fontSize: '1.05rem',
-            fontWeight: 700,
-            cursor: loading ? 'not-allowed' : 'pointer'
           }}
         >
-          {loading ? 'Shutting Down Server...' : '🔴 Shut Down Server Process'}
+          {loading ? 'Shutting Down Server…' : '\u25C9 Shut Down Server Process'}
         </button>
 
         {msg && (
           <span style={{
-            fontSize: '1.05rem',
-            color: '#B45309',
-            background: '#FEF3C7',
-            padding: '0.6rem 1rem',
-            borderRadius: '6px',
-            fontWeight: 600,
-            border: '1px solid #FCD34D'
+            color: 'var(--warning)', background: 'var(--bg)',
+            padding: '0.6rem 1rem', borderRadius: 'var(--radius-xs)', fontWeight: 600,
+            fontSize: '0.875rem', border: 'var(--hairline)',
           }}>
             {msg}
           </span>

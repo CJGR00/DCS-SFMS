@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -38,188 +39,98 @@ export default function LoginPage() {
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '1rem 1.15rem',
-    borderRadius: '10px',
-    border: '2px solid #CBD5E1',
-    fontFamily: 'Inter, sans-serif',
-    fontSize: '1.1rem',
-    color: '#0F172A',
-    outline: 'none',
-    boxSizing: 'border-box'
-  };
-
   return (
     <div style={{
       minHeight: '100vh',
       display: 'flex',
-      flexWrap: 'wrap',
-      background: '#F8FAFC',
-      fontFamily: 'Inter, sans-serif'
+      flexDirection: 'column',
+      background: 'var(--bg)',
+      fontFamily: 'var(--font-body)',
+      position: 'relative',
+      zIndex: 1,
     }}>
-      {/* Left system description pane (Req #5 - Removed large QR design) */}
-      <div style={{
-        flex: '1 1 450px',
-        background: 'linear-gradient(135deg, #0B1120 0%, #1E293B 100%)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        padding: '4rem 3.5rem',
-        color: '#FFFFFF'
+      {/* Top bar */}
+      <header style={{
+        maxWidth: '1200px', width: '100%', margin: '0 auto',
+        padding: '1.5rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        borderBottom: 'var(--hairline)',
       }}>
-        <div style={{ maxWidth: '520px' }}>
-          <span style={{
-            display: 'inline-block',
-            padding: '0.4rem 0.9rem',
-            borderRadius: '20px',
-            background: 'rgba(0, 102, 51, 0.3)',
-            border: '1px solid #006633',
-            color: '#4ADE80',
-            fontWeight: 700,
-            fontSize: '0.85rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            marginBottom: '1.5rem'
-          }}>
-            System Information
-          </span>
+        <Link href="/" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8125rem', color: 'var(--ink)', textDecoration: 'none' }}>
+          ← back to landing
+        </Link>
+        <ThemeToggle />
+      </header>
 
-          <h1 style={{
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontSize: '2.5rem',
-            lineHeight: 1.2,
-            marginBottom: '1.5rem',
-            fontWeight: 800
-          }}>
-            DCS Stakeholder Feedback Management System
-          </h1>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', color: '#E2E8F0', fontSize: '1.1rem', lineHeight: 1.6 }}>
-            <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.2rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ color: '#38BDF8', display: 'block', fontSize: '1.15rem', marginBottom: '0.25rem' }}>
-                What is the System?
-              </strong>
-              An official digital feedback collection platform tailored for Cavite State University - Imus Campus.
-            </div>
-
-            <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.2rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ color: '#38BDF8', display: 'block', fontSize: '1.15rem', marginBottom: '0.25rem' }}>
-                Main Purpose
-              </strong>
-              Captures structured survey telemetry, automatically tracks satisfaction scores, and generates accreditation reports.
-            </div>
-
-            <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.2rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ color: '#38BDF8', display: 'block', fontSize: '1.15rem', marginBottom: '0.25rem' }}>
-                Who Uses the System?
-              </strong>
-              Department Administrators, Quality Assurance Officers, and Department Heads.
-            </div>
+      <main style={{
+        flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: '2rem 1rem',
+      }}>
+        <form onSubmit={handleSubmit} style={{
+          width: '100%', maxWidth: '420px',
+          background: 'var(--gray-50)', border: 'var(--hairline)',
+          borderRadius: 'var(--radius-lg)', padding: '2.5rem', boxShadow: 'var(--shadow-card)',
+          display: 'grid', gap: '1.25rem',
+        }}>
+          <div>
+            <span className="num-label">01 — portal</span>
+            <h1 style={{ fontFamily: 'var(--font-mono)', fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.01em', margin: '0 0 0.75rem' }}>
+              Sign in to Portal
+            </h1>
+            <p className="microlabel" style={{ color: 'var(--gray-500)', margin: 0 }}>
+              Enter your admin credentials to manage forms and view analytics
+            </p>
           </div>
-        </div>
-      </div>
-
-      {/* Right primary login form */}
-      <div style={{
-        flex: '1 1 400px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '3rem 2rem',
-        background: '#FFFFFF'
-      }}>
-        <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: '420px' }}>
-          <Link href="/" style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            color: '#64748B',
-            textDecoration: 'none',
-            fontSize: '1rem',
-            fontWeight: 600,
-            marginBottom: '2rem'
-          }}>
-            ← Back to Landing Page
-          </Link>
-
-          <h2 style={{
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontSize: '2.2rem',
-            fontWeight: 800,
-            color: '#0F172A',
-            marginBottom: '0.5rem'
-          }}>
-            Sign in to Portal
-          </h2>
-          <p style={{ color: '#64748B', marginBottom: '2rem', fontSize: '1.1rem' }}>
-            Enter your admin credentials to manage forms and view analytics.
-          </p>
 
           {error && (
             <div role="alert" style={{
-              background: '#FEF2F2',
-              color: '#DC2626',
-              padding: '1rem 1.25rem',
-              borderRadius: '10px',
-              marginBottom: '1.75rem',
-              fontSize: '1.05rem',
-              fontWeight: 600,
-              border: '2px solid #FCA5A5'
+              border: 'var(--hairline)', borderRadius: 'var(--radius-sm)',
+              padding: '0.75rem 1rem', fontSize: '0.875rem', fontWeight: 600,
+              color: 'var(--danger)', background: 'var(--bg)',
             }}>
-              ⚠️ {error}
+              ⚠ {error}
             </div>
           )}
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.6rem', fontWeight: 700, color: '#1E293B', fontSize: '1.1rem' }}>
-              Email Address
-            </label>
+          <div style={{ display: 'grid', gap: '0.4rem' }}>
+            <label className="microlabel" htmlFor="email" style={{ color: 'var(--gray-500)' }}>Email Address</label>
             <input
+              id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@sfms.local"
               required
-              style={inputStyle}
+              className="input"
             />
           </div>
 
-          <div style={{ marginBottom: '2rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.6rem', fontWeight: 700, color: '#1E293B', fontSize: '1.1rem' }}>
-              Password
-            </label>
+          <div style={{ display: 'grid', gap: '0.4rem' }}>
+            <label className="microlabel" htmlFor="password" style={{ color: 'var(--gray-500)' }}>Password</label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              style={inputStyle}
+              className="input"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            style={{
-              width: '100%',
-              padding: '1rem',
-              background: loading ? '#94A3B8' : '#0055FF',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '10px',
-              fontFamily: 'Space Grotesk, sans-serif',
-              fontWeight: 700,
-              fontSize: '1.15rem',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              transition: 'background 0.2s'
-            }}
+            className="btn btn-primary"
+            style={{ width: '100%', padding: '0.85rem', fontSize: '0.875rem' }}
           >
-            {loading ? 'Authenticating...' : 'Sign In'}
+            {loading ? 'authenticating…' : 'sign in →'}
           </button>
+
+          <p className="microlabel" style={{ textAlign: 'center', color: 'var(--gray-400)' }}>
+            CvSU HRDO-QF-07 compliant system
+          </p>
         </form>
-      </div>
+      </main>
     </div>
   );
 }

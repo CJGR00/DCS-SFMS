@@ -10,13 +10,11 @@ export default async function SystemControlPage() {
   }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gap: '1.75rem', fontFamily: 'Inter, sans-serif' }}>
-      <header>
-        <p style={{ color: '#0055FF', fontWeight: 800, margin: 0, letterSpacing: '0.05em', fontSize: '0.95rem' }}>SYSTEM MAINTENANCE</p>
-        <h1 style={{ fontSize: '2.4rem', color: '#0F172A', margin: '0.4rem 0', fontWeight: 800, fontFamily: 'Space Grotesk, sans-serif' }}>
-          ⚙️ System Control & Shutdown
-        </h1>
-        <p style={{ color: '#475569', margin: 0, fontSize: '1.15rem' }}>
+    <div className="content-wrap" style={{ display: 'grid', gap: '1.75rem' }}>
+      <header className="rise">
+        <span className="num-label">08 — system maintenance</span>
+        <h1 className="page-title" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)' }}>System Control &amp; Shutdown</h1>
+        <p className="page-desc">
           Manage the background server processes directly from the browser window.
         </p>
       </header>
@@ -30,7 +28,9 @@ export default async function SystemControlPage() {
         ]}
       />
 
-      <SystemControlClient />
+      <div className="rise rise-1">
+        <SystemControlClient />
+      </div>
     </div>
   );
 }

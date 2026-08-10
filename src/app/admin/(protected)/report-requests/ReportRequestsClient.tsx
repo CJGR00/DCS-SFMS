@@ -16,7 +16,6 @@ type RequestItem = {
 
 export default function ReportRequestsClient({
   requests,
-  currentUserId,
   userRole,
 }: {
   requests: RequestItem[];
@@ -100,32 +99,34 @@ export default function ReportRequestsClient({
     }
   };
 
+  const isSelf = (req: RequestItem) => req.requester.name === '';
+
   return (
-    <div style={{ display: 'grid', gap: '2rem' }}>
-      
+    <div style={{ display: 'grid', gap: '1.5rem' }}>
+
       {/* Request Form (Visible to Admins / Hidden for Super Admins) */}
       {userRole !== 'SUPER_ADMIN' && (
-        <form onSubmit={handleCreateRequest} style={{
-          background: '#FFFFFF',
-          border: '2px solid #E2E8F0',
-          borderRadius: '14px',
-          padding: '1.75rem',
+        <form onSubmit={handleCreateRequest} className="card" style={{
+          padding: '1.5rem',
+          background: 'var(--bg)',
           display: 'grid',
-          gap: '1.25rem',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.02)'
+          gap: '1rem',
         }}>
-          <h2 style={{ margin: 0, fontSize: '1.3rem', color: '#0F172A', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700 }}>
-            📝 Create New Report Request
-          </h2>
+          <div>
+            <p className="microlabel" style={{ marginBottom: '0.35rem' }}>new request</p>
+            <h2 style={{ margin: 0, fontSize: '1rem', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+              Create New Report Request
+            </h2>
+          </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
             <div>
               <label style={labelStyle}>Academic Year</label>
-              <input required type="text" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} placeholder="e.g. AY 2026–2027" style={inputStyle} />
+              <input required type="text" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} placeholder="e.g. AY 2026–2027" className="input" />
             </div>
             <div>
               <label style={labelStyle}>Semester</label>
-              <select value={semester} onChange={(e) => setSemester(e.target.value)} style={inputStyle}>
+              <select value={semester} onChange={(e) => setSemester(e.target.value)} className="input">
                 <option value="First Semester">First Semester</option>
                 <option value="Midyear">Midyear</option>
                 <option value="Second Semester">Second Semester</option>
@@ -133,7 +134,7 @@ export default function ReportRequestsClient({
             </div>
             <div>
               <label style={labelStyle}>Report Type</label>
-              <select value={reportType} onChange={(e) => setReportType(e.target.value)} style={inputStyle}>
+              <select value={reportType} onChange={(e) => setReportType(e.target.value)} className="input">
                 <option value="Summary Report">Summary Report</option>
                 <option value="Detailed Response Export">Detailed Response Export</option>
               </select>
@@ -141,39 +142,36 @@ export default function ReportRequestsClient({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button type="submit" disabled={submitting} style={buttonStyle}>
-              {submitting ? 'Submitting Request...' : 'Submit Report Request'}
+            <button type="submit" disabled={submitting} className="btn btn-primary">
+              {submitting ? 'Submitting Request…' : 'Submit Report Request'}
             </button>
           </div>
         </form>
       )}
 
       {/* Requests History List */}
-      <section style={{
-        background: '#FFFFFF',
-        border: '2px solid #E2E8F0',
-        borderRadius: '14px',
-        padding: '1.75rem',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.02)'
+      <section className="card" style={{
+        padding: '1.5rem', background: 'var(--bg)',
       }}>
-        <h2 style={{ margin: '0 0 1.25rem', fontSize: '1.3rem', color: '#0F172A', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700 }}>
-          📋 Report Requests Log & Approval Flow
+        <p className="microlabel" style={{ marginBottom: '0.35rem' }}>request log</p>
+        <h2 style={{ margin: '0 0 1rem', fontSize: '1rem', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+          Report Requests Log &amp; Approval Flow
         </h2>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '1.05rem' }}>
+        <div className="table-scroll">
+          <table className="table">
             <thead>
-              <tr style={{ background: '#F8FAFC', borderBottom: '2px solid #E2E8F0', color: '#475569' }}>
-                <th style={{ padding: '0.85rem 1rem' }}>Request Details</th>
-                <th style={{ padding: '0.85rem 1rem' }}>Requested By</th>
-                <th style={{ padding: '0.85rem 1rem' }}>Status</th>
-                <th style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>Actions</th>
+              <tr>
+                <th>Request Details</th>
+                <th>Requested By</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {requests.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: '2rem', textAlign: 'center', color: '#64748B' }}>
+                  <td colSpan={4} style={{ padding: '2rem', textAlign: 'center', color: 'var(--gray-500)' }}>
                     No report requests found.
                   </td>
                 </tr>
@@ -181,73 +179,63 @@ export default function ReportRequestsClient({
                 const isPending = req.status === 'PENDING';
                 const isApproved = req.status === 'APPROVED';
                 const isRejected = req.status === 'REJECTED';
-                const isSelf = req.requester.email === requesterEmailOfCurrentSession(requests, currentUserId);
-                const canReview = userRole === 'SUPER_ADMIN' && !isSelf;
+                const self = isSelf(req);
+                const canReview = userRole === 'SUPER_ADMIN' && !self;
 
                 return (
-                  <tr key={req.id} style={{ borderBottom: '1px solid #E2E8F0' }}>
-                    <td style={{ padding: '1rem' }}>
-                      <strong style={{ color: '#0F172A', display: 'block' }}>{req.reportType}</strong>
-                      <span style={{ fontSize: '0.95rem', color: '#0055FF', fontWeight: 700 }}>
+                  <tr key={req.id}>
+                    <td>
+                      <strong style={{ color: 'var(--ink)', display: 'block', fontWeight: 600 }}>{req.reportType}</strong>
+                      <span className="microlabel" style={{ color: 'var(--gray-500)' }}>
                         {req.academicYear} · {req.semester}
                       </span>
-                      <span style={{ fontSize: '0.85rem', color: '#64748B', display: 'block', marginTop: '0.2rem' }}>
+                      <span className="microlabel" style={{ color: 'var(--gray-400)', display: 'block', marginTop: '0.15rem', lineHeight: 1.7 }}>
                         Requested: {new Date(req.requestedAt).toLocaleString()}
                       </span>
                       {req.rejectionNote && (
-                        <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: '#DC2626', background: '#FEF2F2', padding: '0.4rem 0.6rem', borderRadius: '6px', border: '1px solid #FCA5A5' }}>
+                        <p style={{ margin: '0.4rem 0 0', fontSize: '0.8125rem', color: 'var(--danger)', background: 'var(--bg)', padding: '0.4rem 0.6rem', borderRadius: 'var(--radius-xs)', border: 'var(--hairline)' }}>
                           Rejection Reason: {req.rejectionNote}
                         </p>
                       )}
                     </td>
-                    <td style={{ padding: '1rem' }}>
-                      <strong style={{ color: '#0F172A', display: 'block' }}>{req.requester.name}</strong>
-                      <span style={{ fontSize: '0.9rem', color: '#64748B' }}>{req.requester.email}</span>
+                    <td>
+                      <strong style={{ color: 'var(--ink)', display: 'block', fontWeight: 600 }}>{req.requester.name}</strong>
+                      <span className="microlabel" style={{ color: 'var(--gray-400)' }}>{req.requester.email}</span>
                     </td>
-                    <td style={{ padding: '1rem' }}>
-                      <span style={{
-                        padding: '0.3rem 0.75rem',
-                        borderRadius: '20px',
-                        fontSize: '0.85rem',
-                        fontWeight: 700,
-                        background: isApproved ? '#DCFCE7' : isRejected ? '#FEF2F2' : '#FEF3C7',
-                        color: isApproved ? '#15803D' : isRejected ? '#DC2626' : '#D97706'
-                      }}>
-                        {req.status}
+                    <td>
+                      <span className={isApproved ? 'chip-inverted' : isRejected ? 'chip' : 'chip'} style={isRejected ? { color: 'var(--danger)' } : undefined}>
+                        {req.status.toLowerCase()}
                       </span>
                     </td>
-                    <td style={{ padding: '1rem', textAlign: 'right', verticalAlign: 'middle' }}>
+                    <td style={{ textAlign: 'right', verticalAlign: 'middle' }}>
                       {isPending && canReview && (
-                        <div style={{ display: 'inline-flex', gap: '0.5rem', alignItems: 'center' }}>
+                        <div style={{ display: 'inline-flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                           <button
                             onClick={() => handleApprove(req.id)}
                             disabled={loadingId === req.id}
-                            style={{
-                              background: '#DCFCE7', color: '#15803D', border: 'none', borderRadius: '6px',
-                              padding: '0.45rem 0.85rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer'
-                            }}
+                            className="btn btn-success"
+                            style={{ fontSize: '0.75rem', padding: '0.4rem 0.85rem' }}
                           >
-                            ✓ Approve
+                            approve
                           </button>
-                          
+
                           {activeRejectId === req.id ? (
                             <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
                               <input
                                 type="text"
-                                placeholder="Specify reason..."
+                                placeholder="Specify reason…"
                                 value={rejectionNote}
                                 onChange={(e) => setRejectionNote(e.target.value)}
-                                style={{ ...inputStyle, padding: '0.35rem 0.6rem', fontSize: '0.85rem', width: '150px' }}
+                                className="input"
+                                style={{ padding: '0.35rem 0.6rem', fontSize: '0.8125rem', width: '150px' }}
                               />
                               <button
                                 onClick={() => handleReject(req.id)}
                                 disabled={loadingId === req.id}
-                                style={{
-                                  background: '#FEF2F2', color: '#DC2626', border: '1px solid #FCA5A5',
-                                  borderRadius: '6px', padding: '0.45rem 0.85rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer'
-                                }}
+                                className="btn btn-danger"
+                                style={{ fontSize: '0.75rem', padding: '0.4rem 0.85rem' }}
                               >
-                                Submit
+                                submit
                               </button>
                             </div>
                           ) : (
@@ -256,33 +244,25 @@ export default function ReportRequestsClient({
                                 setActiveRejectId(req.id);
                                 setRejectionNote('');
                               }}
-                              style={{
-                                background: '#FEF2F2', color: '#DC2626', border: 'none', borderRadius: '6px',
-                                padding: '0.45rem 0.85rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer'
-                              }}
+                              className="btn btn-danger"
+                              style={{ fontSize: '0.75rem', padding: '0.4rem 0.85rem' }}
                             >
-                              ✗ Reject
+                              reject
                             </button>
                           )}
                         </div>
                       )}
 
                       {isApproved && (
-                        <span style={{ color: '#15803D', fontWeight: 700, fontSize: '0.95rem' }}>
-                          ✓ Ready for Generation
-                        </span>
+                        <span className="microlabel" style={{ color: 'var(--positive)' }}>✓ ready for generation</span>
                       )}
 
-                      {isPending && isSelf && (
-                        <span style={{ color: '#D97706', fontWeight: 600, fontSize: '0.95rem' }}>
-                          ⌛ Awaiting Review
-                        </span>
+                      {isPending && self && (
+                        <span className="microlabel" style={{ color: 'var(--warning)' }}>⌛ awaiting review</span>
                       )}
 
-                      {isPending && !isSelf && !canReview && (
-                        <span style={{ color: '#64748B', fontSize: '0.95rem' }}>
-                          Review Restricted
-                        </span>
+                      {isPending && !self && !canReview && (
+                        <span className="microlabel" style={{ color: 'var(--gray-400)' }}>review restricted</span>
                       )}
                     </td>
                   </tr>
@@ -296,11 +276,4 @@ export default function ReportRequestsClient({
   );
 }
 
-function requesterEmailOfCurrentSession(requests: RequestItem[], currentUserId: string): string {
-  // Simple check helper to identify self-requests
-  return requests.find(r => r.requester.name !== '')?.requester.email || '';
-}
-
-const labelStyle: React.CSSProperties = { display: 'block', fontSize: '1.05rem', fontWeight: 700, color: '#1E293B', marginBottom: '0.4rem' };
-const inputStyle: React.CSSProperties = { width: '100%', border: '2px solid #CBD5E1', borderRadius: '8px', padding: '0.75rem 0.9rem', fontSize: '1.05rem', background: '#FFFFFF', boxSizing: 'border-box' };
-const buttonStyle: React.CSSProperties = { border: 0, borderRadius: '8px', padding: '0.85rem 1.4rem', background: '#0055FF', color: '#FFFFFF', cursor: 'pointer', fontWeight: 700, fontSize: '1.05rem' };
+const labelStyle: React.CSSProperties = { display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--gray-500)', marginBottom: '0.35rem' };
